@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4a3c">
+<title>La Fanta Gazzetta FIPEP</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- TOTOCALCIO: E.toto.aperta = giornata su cui si puo' puntare (g, chiusura ISO, gare [casa,ospite,%1,%X,%2], pron {squadra:"1X2..."}). A giornata chiusa e giocata, spostarla in E.toto.storico come {g,gare:[[casa,ospite]],esiti:"1X2121",pron:{...}} (esiti facoltativo: se omesso si ricava da E.partite). La classifica Toto somma 1 punto per ogni esito indovinato. -->
+<style>
+:root{--ink:#1e2622;--paper:#f5f4ef;--card:#ffffff;--red:#2f4a3c;--teal:#4a6358;--gold:#a38b5c;--line:#d9d9cf;--muted:#6a7068;--good:#2e7d57;--bad:#a8403f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Source Sans 3',system-ui,sans-serif;line-height:1.5}
+.mast{background:var(--red);color:#fff;text-align:center;padding:14px 12px 10px;border-bottom:5px solid var(--ink)}
+.mast h1{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(1.7rem,7vw,3.2rem);margin:0;letter-spacing:.01em}
+.mast p{margin:2px 0 0;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;opacity:.92}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;justify-content:center;gap:4px;padding:6px}
+nav button{flex:1;max-width:260px;background:transparent;color:#fff;border:1px solid #555;padding:8px 10px;font:600 .9rem 'Source Sans 3',sans-serif;cursor:pointer}
+nav button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+nav select{background:#333;color:#fff;border:1px solid #555;padding:6px;font:inherit}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.page{display:none}.page.on{display:block}
+h2{font-family:'Playfair Display',serif;font-size:1.45rem;margin:26px 0 10px;padding-bottom:4px;border-bottom:3px double var(--ink)}
+h3{margin:0 0 4px;font-size:1.05rem}
+.lead{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);padding:14px 16px}
+.lead .kick{color:var(--red);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em}
+.lead h2{border:0;margin:2px 0 6px;font-size:clamp(1.5rem,5vw,2.3rem);line-height:1.12}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);padding:12px 14px}
+.when{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.sc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 2px;font-family:'Playfair Display',serif;font-weight:700}
+.sc .t{flex:1;font-size:1.02rem}.sc .t:last-child{text-align:right}
+.sc .n{font-size:1.9rem;color:var(--red);white-space:nowrap}
+.fm{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:6px}
+.card p{margin:5px 0;font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:.74rem;padding:2px 7px;border:1px solid var(--line);background:#fff}
+.chip.up{border-color:var(--good);color:var(--good)}.chip.dn{border-color:var(--bad);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--card)}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left}th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f3e9d6}
+.tw{overflow-x:auto;border:1px solid var(--line)}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.note{font-size:.8rem;color:var(--muted);margin:6px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);padding:12px 14px}
+.box h3{font-family:'Playfair Display',serif}
+ul.l{margin:6px 0 0;padding-left:18px;font-size:.93rem}
+.tag{display:inline-block;background:var(--gold);color:#fff;font-size:.68rem;font-weight:700;padding:1px 7px;text-transform:uppercase;letter-spacing:.06em}
+footer{border-top:1px solid var(--line);margin:30px 0 0;padding:14px;font-size:.78rem;color:var(--muted);text-align:center}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tools button{background:var(--teal);color:#fff;border:0;padding:9px 14px;font:700 .9rem 'Source Sans 3',sans-serif;cursor:pointer}
+.tools span{font-size:.78rem;color:var(--muted)}
+nav button b{display:none}
+.tw{position:relative;-webkit-overflow-scrolling:touch}
+@media(max-width:640px){
+ .pk{width:44px;height:44px}
+ body{font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+ .mast{padding:calc(10px + env(safe-area-inset-top)) 10px 8px}
+ .mast p{font-size:.68rem;letter-spacing:.08em}
+ nav{padding:6px 6px;gap:4px;top:0}
+ nav button{max-width:none;flex:1 0 auto;min-width:64px;padding:11px 10px;font-size:.88rem;min-height:44px;line-height:1.1}
+ nav button b{display:inline;margin-right:3px;opacity:.75}
+ nav select{flex:0 0 auto;max-width:160px}
+ nav{flex-wrap:nowrap;justify-content:flex-start}
+ main{padding:10px 10px 24px}
+ h2{font-size:1.3rem;margin:22px 0 8px}
+ .lead{padding:12px 12px;border-left-width:5px}
+ .lead p{font-size:1rem}
+ .card{padding:12px}.card p{font-size:1rem}
+ .box{padding:12px}
+ ul.l{font-size:1rem}
+ .sc .t{font-size:.98rem}.sc .n{font-size:1.6rem}
+ .note{font-size:.84rem}
+ table{font-size:.86rem}
+ th,td{padding:7px 6px}
+ td[style*="text-align:left"]{white-space:normal!important}
+ .tw{box-shadow:inset -14px 0 10px -12px rgba(0,0,0,.28)}
+ .tools button{width:100%;padding:13px;font-size:1rem}
+ .tools span{font-size:.8rem}
+ .chip{font-size:.8rem;padding:3px 8px}
+ footer{font-size:.8rem;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:640px){
+ table.st,table.st tbody{display:block}
+ table.st tr:first-child{display:none}
+ table.st tr{margin:0 0 10px;border:1px solid var(--line);border-top:3px solid var(--teal);background:var(--card);padding:4px 10px}
+ table.st td{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee3cc;white-space:normal;text-align:right!important;padding:6px 0;min-width:0!important}
+ table.st td:last-child{border-bottom:0}
+ table.st td::before{content:attr(data-l);color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;text-align:left;flex:none;align-self:center}
+ table.st td.ttl{font-family:'Playfair Display',serif;font-weight:700;font-size:1.02rem;text-align:left!important;display:block;border-bottom:1px solid var(--line)}
+ table.st td.ttl::before{content:none}
+ table.st td.num{display:none}
+ table.st tr.pr,table.st tr{display:flex;flex-wrap:wrap}
+ table.st td{flex:1 1 100%}
+ table.st td.p{flex:1 1 30%;flex-direction:column;align-items:center;text-align:center!important;gap:2px;border-bottom:0;padding:6px 0;font-weight:700}
+ table.st td.p::before{font-size:.7rem}
+
+ table.st td.chg{display:block;text-align:left!important}
+ table.st td.chg::before{display:block;margin-bottom:2px}
+ .tw:has(table.st){border:0;box-shadow:none;overflow:visible}
+}
+@media(max-width:380px){nav button{font-size:.8rem}.mast h1{font-size:1.55rem}}
+.pkrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pkrow .m{flex:1;font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;line-height:1.2}
+.pkrow .m small{display:block;font:400 .74rem 'Source Sans 3',sans-serif;color:var(--muted);margin-top:2px}
+.pkrow .b{display:flex;gap:6px}
+.pk{width:46px;height:46px;border:2px solid var(--ink);background:#fff;font:700 1.15rem 'Source Sans 3',sans-serif;cursor:pointer;color:var(--ink)}
+.pk.on{background:var(--red);border-color:var(--red);color:#fff}
+.pk:disabled{opacity:.45;cursor:not-allowed}
+.tt select,.tt textarea{width:100%;padding:11px;font:1rem 'Source Sans 3',sans-serif;border:2px solid var(--ink);background:#fff}
+.tt textarea{min-height:90px}
+.btn{background:var(--teal);color:#fff;border:0;padding:12px 16px;font:700 1rem 'Source Sans 3',sans-serif;cursor:pointer;margin:6px 6px 0 0}
+.btn.r{background:var(--red)}.btn.g{background:#25a244}
+.msg{margin:8px 0;padding:9px 12px;background:#fff;border-left:4px solid var(--gold);font-size:.92rem}
+.code{font-family:ui-monospace,Menlo,monospace;background:#fff;border:1px dashed var(--ink);padding:8px;word-break:break-all;font-size:.9rem}
+.ok{color:var(--good);font-weight:700}.ko{color:var(--bad)}
+details.adm{margin-top:14px;border:1px solid var(--line);background:var(--card);padding:8px 12px}
+details.adm summary{cursor:pointer;font-weight:700}
+.hero{background:var(--red);color:#fff;border-bottom:5px solid var(--ink);padding:22px 16px;text-align:center}
+.hero .k{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.hero h2{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2rem,9vw,3.4rem);border:0;margin:6px 0;padding:0;color:#fff;line-height:1.05}
+.hero p{margin:4px 0 0;font-size:1rem;opacity:.95}
+.clock{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:10px 14px;font-size:.95rem}
+.clock b{color:var(--gold)}
+.mini{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.mini .t{flex:1}.mini .t:last-child{text-align:right}.mini .n{font-family:'Playfair Display',serif;font-weight:900;color:var(--red);white-space:nowrap}
+.tm{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);padding:9px 12px}
+.tm .p{font-family:'Playfair Display',serif;font-weight:900;font-size:1.3rem;color:var(--red);width:1.7em}
+.tm .nm{flex:1;font-weight:700}.tm small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.quote{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);padding:16px 18px}
+.quote q{display:block;font-family:'Playfair Display',serif;font-style:italic;font-size:1.25rem;line-height:1.35;quotes:"«" "»"}
+.quote .a{margin-top:8px;font-weight:700}.quote .f{font-size:.8rem;color:var(--muted)}
+.empty{border:2px dashed var(--line);padding:22px;text-align:center;color:var(--muted);background:var(--card)}
+nav{overflow-x:auto}
+nav button{white-space:nowrap}
+@page{size:A4;margin:10mm}
+@media print{nav,.tools{display:none}.card,.box,tr{break-inside:avoid}.page{display:block!important;page-break-after:always}body{background:#fff}}
+.h3c{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:12px;margin:12px 0;align-items:start}.h2c{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0;align-items:start}
+.hb{background:var(--card,#fff);border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:10px 12px;font-size:13px}.hb h3{font-size:14px;margin:0 0 6px}.hb .quote{margin:0;padding:8px}.hb .quote q{font-size:15px}
+.hs{max-height:340px;overflow:auto}.hb .mini{padding:4px 0;font-size:12.5px}.hs p{margin:6px 0}table.hm{width:100%;border-collapse:collapse;font-size:12px}table.hm th,table.hm td{padding:3px 4px;text-align:center;border-bottom:1px solid rgba(0,0,0,.08)}
+.htab{display:flex;gap:6px;margin-bottom:6px}.htab button{flex:1;padding:6px;border:1px solid rgba(0,0,0,.2);border-radius:6px;background:transparent;font:inherit;font-size:12px;cursor:pointer}.htab button.on{background:#1c2024;color:#fff}
+@media(max-width:1100px){.h3c{grid-template-columns:1fr}.h2c{grid-template-columns:1fr}}
+.tmb{width:100%;text-align:left;font:inherit;cursor:pointer;border:1px solid rgba(0,0,0,.15);background:var(--card,#fff)}.tmb:hover{border-color:#2f4a3c}
+#tmodal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}#tmodal[hidden]{display:none}
+.tbox{background:#fff;border-radius:10px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:16px;font-size:13px}.tbox h4{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.tbox table.hm{table-layout:fixed;min-width:520px}.tbox table.hm th:first-child{width:36%}.tx{float:right;border:1px solid rgba(0,0,0,.25);background:#fff;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+.tkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tkpi div{background:#f4efe6;border-radius:6px;padding:6px;text-align:center}.tkpi b{display:block;font-size:16px}.tkpi span{font-size:10.5px;text-transform:uppercase;color:#666}
+@media(max-width:640px){.tkpi{grid-template-columns:repeat(2,1fr)}.tbox{max-height:96vh;padding:12px}}
+</style>
+</head>
+<body>
+<div class="mast"><h1>La Fanta Gazzetta FIPEP</h1><p id="sub"></p></div>
+<nav><button id="b0" class="on">⌂ Home</button><button id="b1"><b>1</b> Campionato</button><button id="b2"><b>2</b> Coppe</button><button id="b3"><b>3</b> Cinico</button><button id="b4"><b>4</b> Prossima giornata 13ª</button><button id="b5"><b>5</b> Toto</button><button id="b6"><b>6</b> Mercato</button><select id="ed" hidden></select></nav>
+<main>
+<section id="p0" class="page on"></section>
+<section id="p1" class="page"></section>
+<section id="p2" class="page"></section>
+<section id="p3" class="page"></section>
+<section id="p4" class="page"></section>
+<section id="p5" class="page"></section>
+<section id="p6" class="page"></section>
+</main>
+<footer id="foot"></footer>
+<script>
+/* ============================================================
+   COME AGGIORNARE DOPO OGNI GIORNATA
+   1) Copia l'oggetto E12 qui sotto, rinominalo (es. E13) e sostituisci dati e testi.
+   2) Aggiungilo in cima all'array EDIZIONI: la più recente va per prima.
+   3) Il menu a tendina delle edizioni compare da solo quando ce n'è più di una.
+   ============================================================ */
+const E12={
+ num:12, titolo:"Giornata 12", date:"21–23 novembre 2026", agg:"26/11/2026, 22:02",
+ apertura:{
+  kick:"Campionato FIPEP · 12ª giornata",
+  titolo:"Bayer Federkusen show: 7 gol e 94,5 fantapunti, tripletta di Esposito FP",
+  testo:[
+   "Il punteggio più alto della giornata è del Bayer Federkusen: 94,5 fantapunti e 7 gol al Paris Saint-Guerrin (7–2). Il merito è soprattutto di Esposito FP, che con 3 gol chiude a 17 di fantamedia, e di Osmajic (13,5, due gol), a cui si aggiunge Kolo Muani (10, rigore segnato).",
+   "Dietro al Bayer, solo l'Athlético Bamba (89) e l'AC Corsi (87) superano gli 85 punti. Il bello è che il Bayer ha lasciato in panchina Elphege e Cissé, entrambi a 9,5: con l'undici ideale avrebbe toccato quota 100 (92,5 con la formazione schierata).",
+   "In vetta non si muove nessuno: l'Athlético Bamba batte 5–2 la Sté-aua e resta primo a 19 punti, cinque in più del Ciruzeiro, che sale al secondo posto battendo 2–1 l'Aston Gilla."
+  ]},
+ partite:[
+  {c:"AC Corsi",t:"Real Vituzzi",fc:87,ft:66,gc:5,gt:1,mc:"4-3-3",mt:"4-5-1",
+   h:"Malen da 21: il colpo d'asta ripaga",
+   x:"Quattro gol di Malen (21 di fantamedia, pagato 174 Kapitals) e due di De Ketelaere (13,5): l'AC Corsi vince e sale al 5° posto. Unica nota stonata Martinez, 3 per i 4 gol subiti in Atalanta-Inter. Formazione perfetta: 84 punti schierati, 84 ideali. Il Real Vituzzi paga il passo falso (scende al 4°): Zaniolo (10, gol) è l'unico a salvarsi, mentre Zhegrova (7,5) è rimasto fuori dal conteggio e Troilo si ferma a 4.",
+   ch:["Malen 21 (4 gol)","De Ketelaere 13,5 (2 gol)"],ct:["Zaniolo 10 (gol)","Troilo 4"],ec:"0,0",et:"4,5"},
+  {c:"Aston Gilla",t:"Ciruzeiro",fc:70.5,ft:75.5,gc:1,gt:2,mc:"4-3-3",mt:"4-3-3",
+   h:"Il Ciruzeiro vince, l'Aston Gilla si morde le mani",
+   x:"Rabiot (9,5, due assist), Zortea (9, gol) e Taylor e Thuram (8) portano il Ciruzeiro al secondo posto. Cinque punti di scarto in fantamedia, ma l'Aston Gilla ha lasciato per strada 12 punti: Sucic (10) e Zalewski (9) sono rimasti fuori dal conteggio. Noslin è il migliore in campo con 13,5 (2 gol, costato appena 4 Kapitals); pesa invece l'autorete di Calvani (2). Con l'undici ideale (un 3-5-2) i padroni di casa sarebbero saliti a 80,5. Il Ciruzeiro aveva lasciato Modric (7), Beto e Marcandalli (6) fuori dal conteggio: 3 punti.",
+   ch:["Noslin 13,5 (2 gol)","Isaksen 7,5 (assist)"],ct:["Rabiot 9,5","Zortea 9"],ec:"12,0",et:"3,0"},
+  {c:"Athlético Bamba",t:"Sté-aua",fc:89,ft:72.5,gc:5,gt:2,mc:"4-3-3",mt:"4-3-3",
+   h:"Athlético, capolista solida",
+   x:"Varela da 14 (gol più rigore), Ramon 10,5 e Mora Carvalho 10, tutti a segno: la capolista non si ferma e ha una formazione quasi perfetta (84 schierati, 84,5 ideali). Alla Sté-aua non bastano Pulisic (10,5, gol) e Couto (9, due assist); pesano le insufficienze di Adams e Bastoni (5) e i 2 punti lasciati fuori.",
+   ch:["Varela 14 (gol+rig.)","Ramon 10,5 (gol)"],ct:["Pulisic 10,5 (gol)","Couto 9 (2 assist)"],ec:"0,5",et:"2,0"},
+  {c:"Bayer Federkusen",t:"Paris Saint-Guerrin",fc:94.5,ft:76,gc:7,gt:2,mc:"3-4-3",mt:"3-4-3",
+   h:"Sette gol: il Bayer travolge il PSG",
+   x:"Esposito FP da 17 con tre gol, Osmajic 13,5 e Kolo Muani 10: attacco irresistibile. Il Bayer sale al 6° posto. Il Paris Saint-Guerrin non demerita (76 punti, il quarto punteggio più alto): Woltemade (11,5) e Wesley (11, tre assist) sono tra i migliori, ma incontra il miglior attacco della giornata. Il PSG è la squadra con più sfortuna di questa 12ª giornata, insieme alla Sté-aua.",
+   ch:["Esposito FP 17 (3 gol)","Osmajic 13,5 (2 gol)"],ct:["Woltemade 11,5","Wesley 11 (3 assist)"],ec:"7,5",et:"0,5"},
+  {c:"Mitchester United",t:"Flucinense",fc:70.5,ft:66.5,gc:1,gt:1,mc:"4-3-3",mt:"4-4-2",
+   h:"Pari con rimpianti: Koopmeiners resta fuori",
+   x:"Un 1–1 che non accontenta nessuno. McTominay (10, gol) e Ramos (10, gol) sono i protagonisti; il Mitchester ha 4 punti di vantaggio in fantamedia ma ben 8,5 punti lasciati fuori dal conteggio (Koopmeiners 10,5!). Male Falcone (3, tre gol subiti). Anche il Flucinense ha sbagliato qualcosa nelle scelte: Cancellieri (7) fuori e 6,5 punti non conteggiati. Scalvini (3,5) è il peggiore dei suoi.",
+   ch:["McTominay 10 (gol)","Dimarco 7,5 (assist)"],ct:["Ramos 10 (gol)","Cancellieri 7 (fuori)"],ec:"8,5",et:"6,5"},
+  {c:"Panathinikos",t:"Beggiktas",fc:74,ft:70.5,gc:2,gt:1,mc:"3-4-3",mt:"4-3-3",
+   h:"Panathinikos vince di misura, Beggiktas ultimo",
+   x:"Robinson (10,5, pagato 1 Kapital) e Frattesi (10) decidono: il Panathinikos supera il Beggiktas e sale al 9° posto, nonostante De Gea (2,5, tre gol subiti). Il Beggiktas ha schierato una formazione perfetta (69,5 punti, anche quelli ideali) e Da Cunha (10, gol), ma perde e chiude ultimo a 7 punti. È la quintessenza della sfortuna: formazione perfetta, risultato che non arriva.",
+   ch:["Robinson 10,5 (gol)","Frattesi 10 (gol)"],ct:["Da Cunha 10 (gol)","Rrahmani 6,5"],ec:"3,5",et:"0,0"}
+ ],
+ // pos, variazione, squadra, G, V, N, P, GF, GS, PT, FM media, fortuna (punti reali - punti attesi)
+ classifica:[
+  [1,0,"Athlético Bamba",8,6,1,1,29,15,19,81.00,1.2],
+  [2,2,"Ciruzeiro",8,4,2,2,17,12,14,75.19,-0.9],
+  [3,0,"Mitchester United",8,3,4,1,21,16,13,77.44,-2.1],
+  [4,-2,"Real Vituzzi",8,4,1,3,13,14,13,71.44,1.5],
+  [5,2,"AC Corsi",8,3,3,2,18,15,12,74.31,-0.5],
+  [6,2,"Bayer Federkusen",8,3,2,3,17,16,11,72.19,-1.2],
+  [7,-2,"Paris Saint-Guerrin",8,3,2,3,13,14,11,72.38,0.4],
+  [8,-2,"Sté-aua",8,3,1,4,11,15,10,70.31,1.0],
+  [9,3,"Panathinikos",8,2,2,4,4,10,8,65.19,4.0],
+  [10,1,"Flucinense",8,1,4,3,8,11,7,68.56,-0.5],
+  [11,-2,"Aston Gilla",8,2,1,5,11,17,7,71.44,-2.5],
+  [12,-2,"Beggiktas",8,2,1,5,10,17,7,70.50,-1.9]
+ ],
+ classCommento:[
+  "<b>Vetta:</b> l'Athlético Bamba è l'unica squadra oltre i 14 punti e ha il miglior attacco (29 gol) con la fantamedia più alta (81,00). Il Ciruzeiro prende il secondo posto con 14 punti; il Mitchester United è terzo a 13 ma ha la seconda fantamedia (77,44): gli sono costati cari i quattro pareggi.",
+  "<b>Fortuna:</b> la colonna ‘Fortuna’ confronta i punti reali con quelli attesi se ogni squadra giocasse ogni giornata contro tutte le altre. Il Panathinikos è il più baciato dalla sorte: 8 punti contro 4,0 attesi (+4,0) con soli 4 gol fatti in 8 gare. Il più sfortunato è l'Aston Gilla (−2,5), seguito da Mitchester (−2,1) e Beggiktas (−1,9).",
+  "<b>Movimenti:</b> Panathinikos (+3) è la squadra che sale di più. Scendono di due posti Real Vituzzi, PSG, Sté-aua, Aston Gilla e Beggiktas, che chiude la classifica."
+ ],
+ // squadra, schierata, ideale, modulo giocato, modulo ideale
+ formazioni:[
+  ["AC Corsi",84,84,"4-3-3","4-3-3"],["Beggiktas",69.5,69.5,"4-3-3","3-4-3"],["Athlético Bamba",84,84.5,"4-3-3","3-4-3"],
+  ["Paris Saint-Guerrin",76,76.5,"3-4-3","3-4-3"],["Sté-aua",71.5,73.5,"4-3-3","5-4-1"],["Ciruzeiro",74.5,77.5,"4-3-3","4-3-3"],
+  ["Panathinikos",72,75.5,"3-4-3","3-4-3"],["Real Vituzzi",65,69.5,"4-5-1","4-5-1"],["Flucinense",66.5,73,"4-4-2","3-4-3"],
+  ["Bayer Federkusen",92.5,100,"3-4-3","3-4-3"],["Mitchester United",67.5,76,"4-3-3","3-5-2"],["Aston Gilla",68.5,80.5,"4-3-3","3-5-2"]
+ ],
+ formCommento:[
+  "<b>Allenatore della giornata: AC Corsi.</b> Undici perfetto (84 su 84 ideali), con Malen e De Ketelaere schierati. Perfetto anche il Beggiktas, ma il risultato non lo ha premiato.",
+  "<b>Flop in panchina: Aston Gilla.</b> 12 punti lasciati fuori dal conteggio: Sucic 10, Zalewski 9 e Karlstrom 6,5. Con l'undici ideale avrebbe sfiorato gli 83 con il fattore campo (teorico, con la squadra al completo) contro i 75,5 del Ciruzeiro. Seguono Mitchester (8,5) e Bayer (7,5).",
+  "<b>Bayer e Mitchester:</b> vincono o pareggiano nonostante il disastro in panchina: Elphege e Cissé (9,5 entrambi) per il Bayer, Koopmeiners (10,5) per il Mitchester."
+ ],
+ premi:{
+  top:[["Malen","AC Corsi",21,"4 gol"],["Esposito FP","Bayer Federkusen",17,"3 gol"],["Varela","Athlético Bamba",14,"gol + rigore"],["De Ketelaere","AC Corsi",13.5,"2 gol"],["Noslin","Aston Gilla",13.5,"2 gol"],["Osmajic","Bayer Federkusen",13.5,"2 gol"]],
+  flop:[["Calvani","Aston Gilla",2,"autorete"],["De Gea","Panathinikos",2.5,"3 gol subiti"],["Martinez","AC Corsi",3,"4 gol subiti"],["Falcone","Mitchester United",3,"3 gol subiti"],["Scalvini","Flucinense",3.5,"ammonizione"]],
+  affari:[["Noslin","Aston Gilla",4,13.5],["Osmajic","Bayer Federkusen",3,13.5],["Robinson","Panathinikos",1,10.5],["Zortea","Ciruzeiro",1,9],["Malen","AC Corsi",174,21],["Esposito FP","Bayer Federkusen",120,17]],
+  caro:[["Hojlund","Panathinikos",141,6],["Douvikas","Aston Gilla",117,6],["Thuram","Ciruzeiro",130,8],["Dybala","Paris Saint-Guerrin",91,6],["Berardi","Aston Gilla",94,5]]
+ },
+ coppe:[
+  {nome:"Coppa FIPEP · Gruppo A",gare:[["Real Vituzzi",68,1,"Ciruzeiro",75.5,2],["Sté-aua",74.5,2,"Flucinense",66.5,1]],
+   tab:[["Ciruzeiro",3,3,0,0,6,2,9],["Real Vituzzi",3,1,1,1,3,3,4],["Sté-aua",3,1,1,1,3,4,4],["Flucinense",3,0,0,3,2,5,0]],
+   x:"Il Ciruzeiro è a punteggio pieno (9 su 9) e domina il girone. Il Flucinense è fermo a zero e ha segnato solo due gol. Real Vituzzi e Sté-aua inseguono a 4."},
+  {nome:"Coppa FIPEP · Gruppo B",gare:[["Bayer Federkusen",94.5,7,"Aston Gilla",68.5,1],["Athlético Bamba",89,5,"AC Corsi",85,4]],
+   tab:[["Bayer Federkusen",3,2,0,1,11,6,6],["Athlético Bamba",3,2,0,1,11,10,6],["AC Corsi",3,1,0,2,9,7,3],["Aston Gilla",3,1,0,2,5,13,3]],
+   x:"Il girone più equilibrato: Bayer e Athlético sono a 6, l'AC Corsi a 3 dopo il 4–5 con l'Athlético. L'Aston Gilla ha la peggior differenza reti di tutte le coppe (−8): 13 gol subiti in tre gare."},
+  {nome:"Coppa FIPEP · Gruppo C",gare:[["Panathinikos",74,2,"Beggiktas",70.5,1],["Mitchester United",70.5,1,"Paris Saint-Guerrin",76,2]],
+   tab:[["Paris Saint-Guerrin",3,2,1,0,4,2,7],["Mitchester United",3,2,0,1,7,4,6],["Panathinikos",3,1,1,1,3,4,4],["Beggiktas",3,0,0,3,3,7,0]],
+   x:"Il PSG, battuto 7–2 dal Bayer in campionato, trova subito il riscatto in coppa: vince 2–1 contro il Mitchester e vola a 7 punti, imbattuto. Il Beggiktas è a zero punti dopo tre sconfitte, nonostante la formazione perfetta."}
+ ],
+ coppeNote:"Mancano ancora tre giornate di girone (15ª, 18ª e 21ª). Fase finale, Coppa dei Bels, Supercoppa e Trofeo Mirandoni non sono ancora stati assegnati.",
+ mercato:{
+  intro:"Il mercato è fermo: il sito è in modalità offline e solo il presidente può gestire le rose. Nella lega non è passato nessuno scambio. Dopo le sistemazioni di metà settembre le mosse sono state tre.",
+  mosse:[
+   ["Panathinikos","23/10 (8ª)","Taglia Gueye, prende Enem (1 Kapital)","Enem non è entrato in campo nella 12ª."],
+   ["Athlético Bamba","26/10 (9ª)","Cede Ilic, prende Liberali (1 Kapital)","Liberali è titolare e prende 6 (uscito al 57')."],
+   ["Aston Gilla","27/10 (9ª)","Cede Pierotti e Saelemaekers, prende Caqueret (3) e Hutchinson (1)","Entrambi in panchina e non entrati nella 12ª."]
+  ],
+  prima:"A metà settembre: Mitchester United (Berisha, Dagasso, Esposito S), Real Vituzzi (Locatelli ↔ Zhegrova: 7,5 di fantamedia nella 12ª, ma fuori dal conteggio), Panathinikos (Skorupski ↔ Pessina) e AC Corsi (Fazzini).",
+  commento:"Il mercato è il grande assente della lega: 3 operazioni in 8 giornate. Il Bayer Federkusen, la rosa meno costosa secondo il sito (352), è la squadra che ha segnato di più in questa giornata: la qualità non si compra solo con i Kapitals."
+ },
+ anteprima:{
+  data:"Venerdì 27/11 · 13ª giornata",
+  gare:[["Aston Gilla (11°)","Panathinikos (9°)","Sfida da riscatto per i padroni di casa: l'Aston Gilla ha lasciato 12 punti in panchina."],
+        ["Ciruzeiro (2°)","Bayer Federkusen (6°)","Il big match: il Ciruzeiro schiera entro le 20:40 contro il miglior attacco della 12ª."],
+        ["Flucinense (10°)","Beggiktas (12°)","Sfida di fondo classifica: decima contro dodicesima, con il Beggiktas ultimo a 7 punti."],
+        ["Paris Saint-Guerrin (7°)","AC Corsi (5°)","L'AC Corsi di Malen contro un PSG che non ha mai perso in coppa."],
+        ["Real Vituzzi (4°)","Athlético Bamba (1°)","La capolista in trasferta contro la squadra che ha perso due posti."],
+        ["Sté-aua (8°)","Mitchester United (3°)","Il Mitchester cerca di non lasciare altri punti per strada."]]
+ },
+ prossima:{
+  kick:"Pagina 4 · 13ª giornata",
+  titolo:"13ª giornata: l'Aston Gilla ha l'undici più preciso, il Vituzzi lascia più punti fuori",
+  intro:"Le formazioni della 13ª sono state consegnate venerdì 27/11 e le dodici partite di Serie A non sono ancora state giocate: i punteggi che il sito mostra ora sono provvisori e non contano. Qui sotto leggo le scelte degli allenatori, i pronostici e cosa si gioca ogni squadra. La 14ª e le coppe arrivano nel prossimo numero.",
+  r13:[["Aston Gilla", "Panathinikos", 72.4, 64.2, 70, 21, 9, "1-0", "Concordi: anche le formazioni (75,90 contro 66,47) premiano l'Aston Gilla."], ["Ciruzeiro", "Bayer Federkusen", 76.2, 71.2, 61, 20, 19, "2-1", "Discordi: la fantamedia stagionale favorisce il Ciruzeiro, ma l'undici del Bayer vale 3,57 punti in più (74,48 contro 70,91). Il Ciruzeiro ha però 4 difensori, il Bayer 3."], ["Flucinense", "Beggiktas", 69.6, 69.5, 36, 28, 36, "1-1", "Equilibrio sulla carta, ma l'undici del Beggiktas vale 1,85 punti in più (71,03 contro 69,18): leggero vantaggio ospite."], ["Paris Saint-Guerrin", "AC Corsi", 73.4, 73.3, 38, 24, 38, "2-2", "Parità anche nelle formazioni: 72,16 contro 72,71."], ["Real Vituzzi", "Athlético Bamba", 72.4, 80.0, 12, 15, 72, "1-4", "Concordi e con il divario più grande: 10,96 punti a favore dell'Athlético (80,68 contro 69,72)."], ["Sté-aua", "Mitchester United", 71.3, 76.4, 19, 20, 62, "1-2", "Concordi: l'undici del Mitchester vale 4,00 punti in più (75,87 contro 71,87)."]],
+  forme:[["Real Vituzzi", "4-5-1", 69.72, 75.99, 6.27, "3-4-3", "Jesus, Conceicao, Vlasic e Lucca → Zhegrova, Raimondo, Nzola e Romero"], ["Ciruzeiro", "4-3-3", 70.91, 75.46, 4.55, "3-4-3", "Idzes, Celik, Vasquez, Jones e Raspadori → Miranda, Kaiki, Taylor, Modric e Bonny"], ["AC Corsi", "4-3-3", 72.71, 76.93, 4.22, "3-4-3", "Zappacosta, Kristensen e Gaetano → Belghali, Adzic e Volpato"], ["Panathinikos", "4-4-2", 66.47, 70.31, 3.84, "3-5-2", "Gaspar, Fortini, Bellanova, Rowe e Toure → Di Lorenzo, Birindelli, Ellertsson, Samardzic e Robinson"], ["Flucinense", "4-3-3", 69.18, 71.94, 2.76, "3-4-3", "Bernasconi, Scalvini, N’Dri e Bobcek → Cinquegrano, Kone, Dany Mota e Kean"], ["Athlético Bamba", "4-3-3", 80.68, 83.08, 2.4, "3-4-3", "Okoye → Bijlow, Oyono e Bisseck → Carlos Augusto e Pisilli"], ["Bayer Federkusen", "3-4-3", 74.48, 76.86, 2.38, "3-4-3", "Marin, Kabasele, Matic e Kolo Muani → Nuno Tavares, Holm, Gonzalez e Mendy"], ["Mitchester United", "4-3-3", 75.87, 78.03, 2.16, "3-4-3", "Stankovic → Carnesecchi, Pavlovic e Solet → Tiago Gabriel, Esposito S → Adams e Koopmeiners"], ["Beggiktas", "3-4-3", 71.03, 72.78, 1.75, "3-4-3", "Rrahmani e Yeboah → Molina e Diao"], ["Paris Saint-Guerrin", "4-3-3", 72.16, 73.78, 1.62, "3-4-3", "Comuzzo, Provstgaard e McKennie → Leysen, Calhanoglu e Lobotka"], ["Sté-aua", "4-3-3", 71.87, 73.3, 1.43, "3-5-2", "Chalobah, Bartesaghi e Adams → Bastoni, Diouf e Chukwueze"], ["Aston Gilla", "3-4-3", 75.9, 76.5, 0.6, "3-4-3", "Calvani, Stones e Sucic → Doig, Kalulu e Hutchinson"]],
+  formCommento:[
+   "<b>Chi ha schierato meglio:</b> l'Aston Gilla ha lasciato fuori soltanto 0,60 punti di fantamedia rispetto al suo undici ideale (75,90 contro 76,50). Seguono Sté-aua (1,43), PSG (1,62) e Beggiktas (1,75).",
+   "<b>Chi poteva fare di più:</b> il Real Vituzzi lascia sul tavolo 6,27 punti: tiene Jesus, Conceicao, Vlasic e Lucca in campo e in panchina Raimondo, con 8,80 di fantamedia in 10 presenze. Il Ciruzeiro è secondo con 4,55, davanti ad AC Corsi (4,22) e Panathinikos (3,84).",
+   "<b>Il caso Ciruzeiro:</b> schierando Miranda, Kaiki, Taylor, Modric e Bonny al posto di Idzes, Celik, Vasquez, Jones e Raspadori (con il 3-4-3), l'undici passava da 70,91 a 75,46. Le formazioni però sono chiuse: il confronto serve per il prossimo turno.",
+   "<b>Il modificatore di difesa:</b> il sito segnala che l'Aston Gilla non lo ottiene perché schiera 3 difensori e ne servono almeno 4. Anche Bayer e Beggiktas giocano il 3-4-3: attenzione al 4-3-3 e al 4-4-2 per chi vuole il bonus."
+  ],
+  salienti:[
+   ["Real Vituzzi – Athlético Bamba","La capolista (19 punti, fantamedia 81,00) gioca fuori casa: il modello le dà il 72% di vittoria. Se vince va a 22; se perde resta a 19 e il Ciruzeiro può arrivare a 17."],
+   ["Ciruzeiro – Bayer Federkusen","Il Ciruzeiro è favorito dal modello (61%), ma il Bayer ha l'undici migliore (74,48 contro 70,91) e arriva dai 7 gol della 12ª. Con una vittoria il Ciruzeiro sale a 17."],
+   ["Sté-aua – Mitchester United","Il Mitchester (13 punti, quattro pareggi) è dato al 62% e schiera un undici più forte di 4,00 punti. Una vittoria lo porterebbe a 16."],
+   ["Flucinense – Beggiktas","Sfida di fondo classifica: il modello dice 36% a testa e 28% pareggio, ma il Beggiktas ha schierato l'undici più preciso della sua sfida (1,75 punti persi contro 2,76)."],
+   ["Paris Saint-Guerrin – AC Corsi","La gara più incerta: 38% a testa e 24% di pareggio, con 73,4 contro 73,3 punti attesi."]
+  ],
+  scenari:[
+   "<b>Fuga o ritorno?</b> Se l'Athlético Bamba batte il Vituzzi e il Ciruzeiro batte il Bayer, il distacco resta a 5 punti (22 contro 17); con Bamba sconfitto e Ciruzeiro vincente scende a 2 (19 contro 17).",
+   "<b>Corsa al secondo posto:</b> Ciruzeiro (14), Mitchester (13) e Vituzzi (13) sono vicinissimi. Se il Mitchester vince a Sté-aua e il Ciruzeiro non batte il Bayer, il Mitchester sale a 16 e il Ciruzeiro resta a 14 o 15.",
+   "<b>Fondo classifica:</b> Flucinense, Aston Gilla e Beggiktas sono a 7, il Panathinikos a 8. Nella 13ª le sfide dirette sono Flucinense–Beggiktas e Aston Gilla–Panathinikos: un successo porta a 10 punti per Flucinense, Aston Gilla e Beggiktas e a 11 per il Panathinikos.",
+   "<b>Il ruolo della Serie A:</b> i voti reali arrivano con le partite di questo weekend. Il Flucinense, per esempio, perde 2,8 punti di fantamedia rispetto al suo undici ideale: N’Dri e Bobcek giocano al posto di Dany Mota e Kean."
+  ],
+  modello:"<b>Come si fanno i pronostici.</b> Punteggio atteso = fantamedia stagionale in campionato (dopo la 12ª), +1 in casa e −1 in trasferta (il fattore campo vale 2 punti in tutto). I gol seguono le soglie ricavate dai risultati: 1 gol da 66, 2 da 72, 3 da 77, 4 da 81, 5 da 86, 6 da 90, 7 da 94. Le percentuali vengono da 200.000 simulazioni con una variabilità di 6 punti per squadra: è una ipotesi del modello, non un dato del sito. <b>Qualità della formazione</b> = somma delle fantamedie stagionali degli 11 titolari schierati (valore del sito). L'<b>undici ideale</b> è il migliore per fantamedia stagionale su tutti i moduli, con i soli giocatori da almeno 4 presenze (per chi è stato schierato conta la sua media): è una lettura di dati passati, non conosce infortuni, squalifiche o turnover, e non è una previsione dei voti."
+ },
+ toto:{
+  titolo:"Totocalcio FIPEP",
+  aperta:{g:14,chiusura:"2026-12-04T20:40:00+01:00",chiusuraTxt:"venerdì 4 dicembre alle 20:40",
+   gare:[["AC Corsi","Ciruzeiro",44,23,34],["Athlético Bamba","Paris Saint-Guerrin",83,10,6],["Bayer Federkusen","Aston Gilla",50,24,26],["Beggiktas","Sté-aua",46,26,28],["Flucinense","Panathinikos",55,30,15],["Mitchester United","Real Vituzzi",74,15,11]],
+   pron:{}},
+  storico:[]
+ },
+ home:{
+ "fraseDelGiorno": [
+  [
+   "Ho sbagliato più di 9.000 tiri in carriera. Ho perso quasi 300 partite. Per 26 volte mi è stato affidato il tiro della vittoria e l'ho sbagliato. Ho fallito ancora, ancora e ancora nella mia vita. Ed è per questo che ho successo.",
+   "Michael Jordan",
+   "spot Nike «Failure», 1997 (traduzione libera)"
+  ],
+  [
+   "Odiavo ogni minuto di allenamento, ma mi dicevo: «Non mollare. Soffri adesso e vivi il resto della tua vita da campione».",
+   "Muhammad Ali",
+   "citato nel 1978 (traduzione libera)"
+  ],
+  [
+   "Giocare a calcio è semplice, ma giocare un calcio semplice è la cosa più difficile che ci sia.",
+   "Johan Cruyff",
+   "citazione riportata dalla stampa italiana"
+  ],
+  [
+   "La pressione è un privilegio.",
+   "Billie Jean King",
+   "frase che dà il titolo al suo libro «Pressure Is a Privilege» (2008)"
+  ],
+  [
+   "Posso accettare il fallimento, tutti falliscono in qualcosa. Ma non posso accettare di non provarci.",
+   "Michael Jordan",
+   "«I Can't Accept Not Trying», 1994 (traduzione libera)"
+  ],
+  [
+   "Alla radice di tutto c'è che i ragazzini si devono divertire a giocare a calcio.",
+   "Johan Cruyff",
+   "citazione riportata dalla stampa italiana"
+  ],
+  [
+   "Non contare i giorni: fai in modo che i giorni contino.",
+   "Muhammad Ali",
+   "attribuita a Ali (traduzione libera)"
+  ],
+  ["Si affronta ogni errore o fallimento: quello che pesa davvero è non aver mai tentato (Jordan, in sintesi).", "Michael Jordan", "sintesi da «Nike Culture» (1998), p. 49"],
+  ["Quando pensi di aver toccato il tuo limite, di solito puoi spingerti ancora un po' più in là (in sintesi).", "Ayrton Senna", "intervista per «Racing is in My Blood», 1991"],
+  ["Concentrarsi con forza su una cosa permette di ricavarne ancora di più (in sintesi).", "Ayrton Senna", "intervista per «Racing is in My Blood», 1991"],
+  ["Preferisco vivere in modo pieno e intenso, perché sono una persona intensa (in sintesi).", "Ayrton Senna", "intervista, gennaio 1994"],
+  ["Sto inseguendo la perfezione: se non la raggiungo, mi ci avvicino moltissimo (in sintesi).", "Kobe Bryant", "citato in Mark Stewart, «Kobe Bryant: Hard to the Hoop» (2000), p. 46"],
+  ["Sotto pressione riesco a vedere le cose con più chiarezza (in sintesi).", "Roger Federer", "conferenza stampa dopo il Dubai Open, 2007"],
+  ["Si deve inseguire la perfezione sapendo che non si raggiunge del tutto: è l'inseguimento a produrre l'eccellenza (in sintesi).", "Vince Lombardi", "primo incontro con i Packers, 1959; in C. Carlson, «Game of My Life» (2004), p. 149"],
+  ["Guidare una squadra richiede più della tecnica: servono impegno, lealtà e orgoglio (in sintesi).", "Vince Lombardi", "D. T. Phillips, «Run To Win» (2001), p. 180"],
+  ["Non mi interessa se vi sto simpatico: chiedo solo di essere rispettato come essere umano (in sintesi).", "Jackie Robinson", "ai compagni dei Brooklyn Dodgers, 1947; in F. Pulis (2000), p. 20"],
+  ["Una vita conta per l'impatto che ha sulle vite degli altri (in sintesi).", "Jackie Robinson", "«I Never Had It Made» (1972), epilogo"],
+  ["Se vedi un problema, lo affronti: senza girarci intorno e senza nasconderti dietro le procedure (in sintesi).", "Johan Cruyff", "«The Big Johan Cruyff Interview», 24 gennaio 2012"],
+  ["Anche da allenatore, una sconfitta fa male come la prima che ho subito da giocatore (in sintesi).", "Diego Maradona", "intervista al Daily Mail di Martin Samuel, 23 gennaio 2012"],
+  ["Non c'è nessun segreto: darò tutto quello che ho, come ho sempre fatto (in sintesi).", "Diego Maradona", "intervista al Daily Mail di Martin Samuel, 23 gennaio 2012"]
+ ],
+ "racconti": [
+  {
+   "titolo": "Gino Bartali, il campione che pedalava per salvare vite",
+   "testo": "Tra il settembre 1943 e il giugno 1944, durante l'occupazione tedesca dell'Italia, il ciclista fiorentino Gino Bartali usò i suoi lunghi allenamenti come copertura. Pedalava tra Firenze e Assisi con carte d'identità false nascoste nel telaio della bicicletta, destinate a ebrei in fuga: faceva parte di una rete clandestina guidata dal rabbino Nathan Cassuto e dal cardinale Elia Dalla Costa. Pochi anni dopo, nel 1946, vinse il Giro d'Italia. Di quello che aveva fatto parlava poco: diceva che il bene si fa ma non si dice. Nel 2013 il memoriale israeliano Yad Vashem lo ha riconosciuto «Giusto tra le Nazioni».",
+   "fonte": "Fonti: United States Holocaust Memorial Museum, Yad Vashem, Comune di Firenze"
+  },
+  {
+   "titolo": "Dorando Pietri, il maratoneta che arrivò primo e non vinse",
+   "testo": "Il 24 luglio 1908, a Londra, l'italiano Dorando Pietri, nato a Mandrio di Correggio, entrò per primo nello stadio olimpico al termine della maratona, ma allo stremo delle forze cadde prima del traguardo. Alcuni presenti lo aiutarono a rialzarsi e a tagliare la linea d'arrivo. Per quell'aiuto fu squalificato e l'oro andò all'americano John Hayes. Il giorno dopo la regina Alessandra gli consegnò una coppa d'argento dorato, riconoscendo il suo sforzo. La sua storia commosse il pubblico e lo rese uno degli atleti più celebri dell'epoca.",
+   "fonte": "Fonti: Il Post, Olympics.com, Britannica"
+  },
+  {"titolo": "Abebe Bikila, il maratoneta scalzo di Roma", "testo": "Il 10 settembre 1960, alle Olimpiadi di Roma, l'etiope Abebe Bikila vinse la maratona correndo a piedi nudi in 2h15'16\"2: fu il primo oro olimpico della storia del suo Paese. Quattro anni dopo, a Tokyo, il 21 ottobre 1964, la rivinse in 2h12'11\"2 e divenne il primo a difendere con successo il titolo olimpico nella maratona. Nel 1968 partì a Città del Messico nonostante una frattura a una gamba, ma si ritirò dopo circa dieci miglia. Il 22 marzo 1969 un incidente d'auto lo lasciò paralizzato; si curò otto mesi a Stoke Mandeville, in Inghilterra, e nell'aprile 1971 vinse in Norvegia una gara di slitte trainate dai cani per atleti disabili, seduto su una sedia a rotelle.", "fonte": "Fonte: Wikipedia (en), «Abebe Bikila»"},
+  {"titolo": "Emil Zátopek, tre ori in otto giorni", "testo": "Nato il 19 settembre 1922 a Kopřivnice, Emil Zátopek cominciò a lavorare a sedici anni in una fabbrica di scarpe a Zlín: fu una corsa organizzata dall'azienda a fargli scoprire l'atletica. Vinse i 10.000 metri alle Olimpiadi di Londra 1948 e l'argento nei 5.000. A Helsinki 1952 fece quello che nessun altro ha mai fatto: oro nei 10.000 (20 luglio), nei 5.000 (24 luglio) e nella maratona (27 luglio), a pochi giorni di distanza, con tre record olimpici. Nel 1954 fu il primo a scendere sotto i 29 minuti nei 10.000. Dopo aver sostenuto la Primavera di Praga fu espulso dall'esercito e dal partito e costretto a lavori manuali; fu riabilitato il 9 marzo 1990.", "fonte": "Fonte: Wikipedia (en), «Emil Zátopek»"},
+  {"titolo": "Jesse Owens, quattro ori a Berlino", "testo": "Ultimo di dieci figli di una famiglia di mezzadri, Jesse Owens era nato nel 1913 in Alabama e a nove anni si trasferì a Cleveland. Il 25 maggio 1935, a Ann Arbor, in circa 45 minuti stabilì cinque record del mondo e ne eguagliò un sesto, nonostante un problema alla schiena. Ai Giochi di Berlino 1936 vinse quattro ori: 100 metri (3 agosto), salto in lungo (4 agosto), 200 metri (5 agosto) e staffetta 4x100 (9 agosto, record del mondo con 39\"8). Dopo i Giochi fu escluso dalle gare dilettantistiche e faticò a trovare lavoro. Nel 1976 ricevette la Medaglia presidenziale della libertà; morì il 31 marzo 1980.", "fonte": "Fonte: Wikipedia (en), «Jesse Owens»"},
+  {"titolo": "Wilma Rudolph, dalla polio al triplo oro", "testo": "Nata prematura nel 1940 in Tennessee, ventesima di ventidue figli, a cinque anni Wilma Rudolph contrasse la polio e per anni portò un tutore alla gamba. Con le cure settimanali a Nashville e i massaggi quotidiani della famiglia riuscì a camminare senza tutore verso i dodici anni. A sedici anni vinse il bronzo nella staffetta 4x100 a Melbourne 1956; a Roma 1960 conquistò l'oro nei 100, nei 200 e nella staffetta, prima americana a vincere tre ori in una sola Olimpiade. Si ritirò nel 1962 da primatista mondiale e fondò una fondazione per formare giovani atleti.", "fonte": "Fonte: Wikipedia (en), «Wilma Rudolph»"},
+  {"titolo": "Roger Bannister, il miglio sotto i quattro minuti", "testo": "Quarto nei 1500 metri alle Olimpiadi di Helsinki 1952, a un passo dal podio, Roger Bannister non si arrese. Il 6 maggio 1954, sulla pista di Iffley Road a Oxford, corse il miglio in 3'59\"4: fu il primo uomo a scendere sotto i quattro minuti. Pochi mesi dopo, ai Giochi dell'Impero britannico di Vancouver, batté John Landy in 3'58\"8 nel «Miracle Mile». Nel 1954 si ritirò per dedicarsi alla neurologia, fu nominato cavaliere nel 1975 e diresse il Pembroke College di Oxford dal 1985 al 1993.", "fonte": "Fonte: Wikipedia (en), «Roger Bannister»"},
+  {"titolo": "Eric Liddell, il campione che non corse di domenica", "testo": "Nato in Cina nel 1902 da genitori missionari scozzesi, Eric Liddell era uno sprinter di primo piano: nel 1923 vinse i titoli britannici sulle 100 e 220 yard. Alle Olimpiadi di Parigi 1924 rinunciò ai 100 metri perché le batterie si correvano di domenica; si presentò sui 400 e vinse l'oro in 47\"6, con record olimpico e mondiale, oltre al bronzo nei 200. Nel 1925 tornò in Cina come insegnante missionario e vi rimase fino al 1943, quando fu internato nel campo di Weihsien, dove morì il 21 febbraio 1945, a quarantatré anni.", "fonte": "Fonte: Wikipedia (en), «Eric Liddell»"},
+  {"titolo": "Derek Redmond e l'ultimo giro con suo padre", "testo": "Alle Olimpiadi di Barcellona 1992 Derek Redmond aveva stabilito il miglior tempo del primo turno dei 400 metri e aveva vinto il suo quarto di finale. In semifinale, a circa 250 metri dal traguardo, si strappò un muscolo della coscia e si fermò, zoppicando. Decise di arrivare comunque al traguardo: suo padre Jim scese in pista, superò gli addetti alla sicurezza e lo aiutò a completare il giro, tra la standing ovation dei 65.000 presenti. Per l'aiuto ricevuto fu squalificato, e nei registri olimpici risulta «non arrivato».", "fonte": "Fonte: Wikipedia (en), «Derek Redmond»"},
+  {"titolo": "Alex Zanardi, dal kart alla handbike", "testo": "Alex Zanardi, nato a Bologna nel 1966, iniziò a correre in kart a tredici anni su un mezzo costruito con le ruote di un bidone e i tubi dell'impianto idraulico di suo padre. Corse in Formula 1 dal 1991 al 1994 e nel 1999 (miglior risultato: sesto nel GP del Brasile 1993) e vinse il campionato CART nel 1997 e nel 1998. Nel 2001, al Lausitzring, un incidente gli costò entrambe le gambe; tornò a correre in meno di due anni. Con la handbike conquistò l'oro paralimpico a Londra 2012 e Rio 2016, quattro ori paralimpici in tutto, e dodici titoli mondiali di paraciclismo su strada.", "fonte": "Fonte: Wikipedia (en), «Alex Zanardi»"}
+ ],
+ "storia": []
+},
+ satira:{
+  kick:"Pagina 3 · Il Cinico",
+  titolo:"Beggiktas, formazione perfetta e ultimo posto: la Lega valuta una class action contro la matematica",
+  testo:["Il Beggiktas schiera l'undici ideale (69,5 su 69,5), non lascia un solo punto in panchina e perde 2–1 con il Panathinikos. Risultato: dodicesimo posto, 7 punti, e la certezza di essere il miglior allenatore dell'ultimo posto.",
+         "Intanto l'Aston Gilla fa l'esatto contrario: 12 punti lasciati fuori, tra cui Sucic (10) e Zalewski (9), e un'autorete di Calvani in campo. Gli analisti sono unanimi: i due allenatori dovrebbero scambiarsi la panchina, ma non il fantacalcio."],
+  premi:[["Premio Perfettino","Beggiktas","Formazione al 100% e ultimo in classifica."],
+         ["Premio Cuor di Panchina","Aston Gilla","12 punti lasciati fuori dal conteggio."],
+         ["Premio Fortunello","Panathinikos","8 punti con 4 gol fatti in 8 gare: +4,0 sui punti attesi."],
+         ["Premio Pareggite","Mitchester United","4 pareggi su 8 partite."],
+         ["Premio Saldi di Fine Stagione","Noslin","Pagato 4 Kapitals, ha reso 13,5."]],
+  pagelle:[
+   ["Athlético Bamba","8","Capolista con il sorriso: 29 gol, nessuna scusa."],
+   ["Ciruzeiro","7","Squadra della redazione: conflitto d'interessi dichiarato. Thuram, 130 Kapitals per un 8, non finisce nel rapporto."],
+   ["AC Corsi","7,5","Malen fa 4 gol, Martinez ne prende 4: equilibrio perfetto."],
+   ["Bayer Federkusen","7","Rosa meno costosa, punteggio più alto: la rivincita dei saldi."],
+   ["Panathinikos","6,5","4 gol in 8 partite e 8 punti: dovrebbe girare un'offerta alla Lega."],
+   ["Mitchester United","6","Quattro pareggi in otto gare: pareggia anche con il destino."],
+   ["Paris Saint-Guerrin","6","Il quarto punteggio più alto, e prende 7 gol: esiste il Bayer."],
+   ["Sté-aua","6","72,5 punti e 5 gol subiti: il turno dell'incontro sbagliato."],
+   ["Real Vituzzi","5,5","Zhegrova a 7,5 in panchina. Meno male che il portiere di riserva prende 0,5 e non conta."],
+   ["Flucinense","5","Quattro pareggi, zero punti in coppa: neutralità svizzera applicata al fantacalcio."],
+   ["Beggiktas","6 alla formazione, 0 alla sorte","Il campionato dei giusti, ma senza i punti."],
+   ["Aston Gilla","4","Cerca allenatore, richiesta di saper leggere ‘fuori punteggio’."]
+  ],
+  // giocatore, squadra, prezzo in Kapitals, fantamedia della 12ª
+  costo:[["Robinson","Panathinikos",1,10.5],["Osmajic","Bayer Federkusen",3,13.5],["Noslin","Aston Gilla",4,13.5],["Malen","AC Corsi",174,21],["Esposito FP","Bayer Federkusen",120,17],["Kolo Muani","Bayer Federkusen",122,10],["Thuram","Ciruzeiro",130,8],["Berardi","Aston Gilla",94,5],["Douvikas","Aston Gilla",117,6],["Hojlund","Panathinikos",141,6]],
+  annunci:["CERCASI persona capace di leggere la scritta «fuori punteggio». Rif. Aston Gilla.",
+           "VENDESI Hojlund, usato garantito: 141 Kapitals per un 6. Trattabile (ma il mercato è chiuso).",
+           "CERCASI scambio: nessuno concluso in lega. Per ora si accettano solo trattative di corridoio.",
+           "OFFRESI Calvani, autorete inclusa. Parlare con l'Aston Gilla."],
+  chiusa:"Pagina satirica: i numeri sono veri, i toni sono inventati. Nessuna squadra è stata maltrattata più del suo allenatore."
+ },
+ fonte:"Fonte: fantacalcio-online.com, Lega F.I.P.E.P., dati aggiornati al 26/11/2026 alle 22:02. Formazione ideale: miglior undici possibile con i voti della giornata sui 7 moduli. Fortuna: punti reali meno punti attesi nel confronto con tutte le altre squadre. Sito di fantasia a scopo personale, non affiliato a testate o leghe."
+};
+const EDIZIONI=[E12];
+
+/* ---------------- rendering ---------------- */
+const f=(n,d=2)=>Number(n).toFixed(d).replace('.',',');
+const sgn=n=>(n>0?'+':n<0?'−':'')+f(Math.abs(n),1);
+const arrow=d=>d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:'<span>=</span>';
+/* Svincolati (lista liberi di fantacalcio-online, lega FIPEP): [giocatore, ruolo, squadra Serie A, Kapitals (prezzo), media voto, fantamedia, presenze] */
+const LIB={agg:'28/11/2026',p:[["Pellegrini L.","C","Roma",17,6,6,2],["Messias J.","C","Genoa",16,6.29,6.95,12],["Saelemaekers A.","C","Milan",16,6.25,6.5,4],["Mbangula S.","C","Bologna",16,6.62,8.87,4],["Balerdi L.","D","Roma",15,6.56,7.25,8],["Coulibaly L.","C","Lecce",15,6.16,6.94,9],["Thuram K.","C","Juventus",14,null,null,0],["Vergara A.","C","Napoli",14,6,6.42,7],["Hainaut A.","D","Venezia",14,6.07,6.65,13],["Perez K.","C","Venezia",14,5.96,6.07,13],["Sow D.","C","Genoa",13,5.7,5.8,5],["Mkhitaryan H.","C","Inter",13,6,6.07,7],["Locatelli M.","C","Juventus",13,6.16,6.33,3],["Dele-bashiru F.","C","Lazio",13,6.14,6.71,7],["Lang N.","A","Napoli",13,6.15,6.6,10],["Fabbian G.","C","Parma",13,5.94,6.5,9],["Coco S.","D","Torino",13,6.08,6.04,12],["Braganca D.","C","Torino",13,6.05,6.1,10],["Jashari A.","C","Milan",12,6.07,6.5,7],["Kulenovic S.","A","Torino",12,5.92,6.78,7],["Alaba D.","D","Udinese",12,5.75,5.75,2],["Piotrowski J.","C","Udinese",12,5.81,6.12,8],["Birligea D.","A","Frosinone",12,6.25,7.75,4],["Gilmour B.","C","Napoli",11,6.12,6.37,8],["De Roon M.","C","Roma",11,6.21,6.07,7],["Ghilardi D.","D","Roma",11,6.4,7.1,5],["Kone I.","C","Sassuolo",11,null,null,0],["Gineitis G.","C","Torino",11,5.75,5.85,10],["Masini P.","C","Frosinone",11,6.2,6.55,10],["Pierotti S.","C","Lecce",11,5.71,5.71,7],["Hien I.","D","Atalanta",10,null,null,0],["Oulai C.","C","Fiorentina",10,5.68,5.56,8],["Traore H.","C","Genoa",10,6.1,6.1,5],["Ehizibue K.","D","Genoa",10,5.93,6.18,8],["Floriani Mussolini R.","D","Lazio",10,6.04,6.25,12],["Pedraza A.","D","Lazio",10,6,5.93,8],["Monteiro Pinto Leite D.","D","Lazio",10,6,5.91,6],["Gabbia M.","D","Milan",10,5.75,5.75,2],["Tomori F.","D","Milan",10,6.5,7,2],["Sierro V.","C","Parma",10,5.83,6.22,9],["Oristanio G.","C","Torino",10,5.66,5.66,3],["Cichella M.","C","Frosinone",10,6.08,6.58,6],["Maleh Y.","C","Lecce",10,5.79,5.95,12],["Sohm S.","C","Venezia",10,5.7,5.66,12],["Akinsanmiro E.","C","Monza",10,5.85,5.95,10],["Zeballos E.","A","Monza",10,5.8,6.4,5],["Fadera A.","C","Cagliari",9,5.87,5.93,8],["Brescianini M.","C","Fiorentina",9,5.81,5.93,8],["Luis Henrique D.","C","Inter",9,5.8,5.8,5],["Belahyane R.","C","Lazio",9,6.36,6.31,11],["Musah Y.","C","Milan",9,6.09,6.09,11],["Olivera M.","D","Napoli",9,5.78,5.92,7],["Beukema S.","D","Napoli",9,5.87,5.87,4],["Giovane S.","A","Napoli",9,5.83,6.16,3],["Badiashile B.","D","Napoli",9,5.75,5.62,4],["Almqvist P.","C","Parma",9,6.25,7.12,4],["Koulierakis K.","D","Roma",9,6,6,3],["Dominguez B.","C","Sassuolo",9,5.91,5.91,6],["Casale N.","D","Bologna",9,6.18,6.5,8],["Gandelman O.","C","Lecce",9,5.75,5.75,2],["Fatah A.","A","Lecce",9,5.81,6.04,11],["Rrahmani A.","A","Venezia",9,5.62,5.5,4],["Goglichidze S.","D","Monza",9,6.14,6.5,7],["Kouadio E.","D","Monza",9,5.95,6.09,11],["Addai J.","C","Como",9,6.25,6.25,2],["Sugawara Y.","D","Cagliari",8,5.58,5.58,6],["Joao Mario N.","D","Fiorentina",8,5.66,6.16,6],["Viery V.","D","Fiorentina",8,5.54,5.4,11],["Amorim A.","C","Genoa",8,6.12,6.12,4],["Meichtry F.","C","Genoa",8,5.75,5.75,4],["Pavard B.","D","Inter",8,5.75,5.75,4],["Cabal J.","D","Juventus",8,6.2,6.7,5],["Kelly L.","D","Juventus",8,5.8,5.8,5],["Marusic A.","D","Lazio",8,6,6,1],["Favasuli C.","D","Napoli",8,6.75,7.25,2],["Nicolussi Caviglia H.","C","Parma",8,null,null,0],["Frigan M.","A","Parma",8,5.75,5.75,6],["Rensch D.","D","Roma",8,5.6,5.5,5],["Odenthal C.","D","Sassuolo",8,5.75,7.25,4],["Ilkhan E.","C","Torino",8,5.6,5.6,5],["Abankwah J.","D","Udinese",8,5.95,6.18,11],["Gueye I.","A","Udinese",8,6,6.75,4],["Darmian M.","D","Bologna",8,5.93,5.93,8],["Moro N.","C","Bologna",8,5.75,5.75,4],["Zerbin A.","C","Frosinone",8,6,6,5],["Terzic A.","D","Frosinone",8,6.08,6.5,6],["Siebert J.","D","Lecce",8,5.4,5.5,11],["Ngom O.","C","Lecce",8,5.5,5.41,12],["Carboni A.","D","Monza",8,5.81,5.72,11],["Kolasinac S.","D","Atalanta",7,5.75,5.75,8],["Deiola A.","C","Cagliari",7,5.86,5.68,11],["Felici M.","C","Cagliari",7,6,6,1],["Havel E.","A","Genoa",7,null,null,0],["Britschgi S.","D","Parma",7,5.62,5.56,8],["Comert E.","D","Torino",7,5.9,6.1,5],["Patterson N.","D","Torino",7,5.5,5,5],["Palma M.","D","Udinese",7,5.71,6,7],["Fini S.","C","Frosinone",7,6.08,6.08,6],["Sagrado R.","D","Venezia",7,6,7,4],["Bella-kotchap A.","D","Venezia",7,5,5,2],["Correia T.","D","Venezia",7,6.12,6,4],["Toure I.","C","Monza",7,5.75,5.5,2],["Ricci S.","C","Como",7,5.7,5.7,5],["Kofler R.","D","Cagliari",6,5.8,5.8,5],["Parisi F.","D","Fiorentina",6,null,null,0],["Cataldi D.","C","Lazio",6,null,null,0],["Valenti L.","D","Parma",6,6,6,1],["Ordonez C.","C","Parma",6,5.75,5.75,6],["Sulemana I.","C","Sassuolo",6,5.5,5.4,5],["Rodriguez R.","D","Torino",6,6,6,2],["Bertola N.","D","Udinese",6,5.87,5.75,4],["Miller L.","C","Udinese",6,5.71,5.57,7],["Vitik M.","D","Bologna",6,5.62,5.37,4],["Helland E.","D","Bologna",6,5.91,5.91,6],["Amondarain M.","C","Bologna",6,5.66,5.5,3],["Hasa L.","C","Frosinone",6,6.12,6.12,4],["Grillitsch F.","C","Frosinone",6,null,null,0],["Esteban Sánchez F.","A","Lecce",6,5.62,5.56,8],["Mazzocchi P.","D","Venezia",6,6.1,6.2,5],["Helgason T.","C","Venezia",6,5.91,5.91,6],["Colombo L.","C","Monza",6,5.8,5.5,5],["Gagliardini R.","C","Cagliari",5,5.5,5.25,2],["Mitaj M.","D","Genoa",5,6,6,2],["Venturino L.","C","Genoa",5,null,null,0],["Stankovic A.","C","Inter",5,5.75,5.75,2],["Lazzari M.","D","Lazio",5,6,6,3],["Terracciano F.","D","Milan",5,6,6,1],["Diawara S.","D","Milan",5,6,5.9,5],["Daffara G.","P","Parma",5,6.75,5,4],["Caleta-car D.","D","Sassuolo",5,5,5,6],["Lipani L.","C","Sassuolo",5,5.64,5.5,7],["Aboukhlal Z.","C","Torino",5,5.58,5.5,6],["Zanoli A.","D","Udinese",5,6,6,3],["Lovric S.","C","Udinese",5,6.5,6.5,1],["Ebosse E.","D","Udinese",5,5.62,5.62,8],["Arizala J.","D","Udinese",5,5.5,5.5,2],["Chakvetadze G.","C","Udinese",5,5.5,5.5,8],["Jovanovic L.","C","Udinese",5,5.5,5.5,1],["Alhassane A.","D","Bologna",5,5.83,5.83,6],["Cittadini G.","D","Frosinone",5,5.66,5.55,9],["Gelli F.","C","Frosinone",5,null,null,0],["Tchato E.","D","Frosinone",5,5.33,5.33,3],["Ilic I.","C","Lecce",5,5.8,6,5],["Gorter O.","C","Lecce",5,5.87,6.87,4],["Halhal R.","D","Venezia",5,5.55,5.1,10],["Fernandez A.","C","Venezia",5,6,6,1],["Ciurria P.","C","Monza",5,null,null,0],["Lucchesi L.","D","Monza",5,5.55,5.3,10],["Foe Ondoa M.","C","Monza",5,5.77,5.83,9],["Aurelio G.","D","Cagliari",4,null,null,0],["Idrissi R.","D","Cagliari",4,null,null,0],["Massolin Y.","C","Cagliari",4,5.75,5.75,2],["Sabelli S.","D","Genoa",4,5,5,1],["Otoa S.","D","Genoa",4,5.62,5.37,4],["Puczka D.","D","Genoa",4,5.5,5.5,2],["Drameh C.","D","Genoa",4,null,null,0],["De Souza Júnior R.","A","Genoa",4,null,null,0],["Milik A.","A","Juventus",4,null,null,0],["Pellegrini L.","D","Lazio",4,null,null,0],["Comotto C.","C","Milan",4,null,null,0],["Marianucci L.","D","Napoli",4,5.5,5,2],["Cremaschi B.","C","Parma",4,5.75,5.75,2],["Drobnic D.","D","Parma",4,5.75,5.66,6],["Diallo Thiao O.","C","Parma",4,6,6,1],["Ghion A.","C","Sassuolo",4,6,6,1],["Boloca D.","C","Sassuolo",4,null,null,0],["Van Der Brempt I.","D","Sassuolo",4,5.4,5.3,5],["Cande F.","D","Sassuolo",4,5.12,5.12,4],["Biraghi C.","D","Torino",4,null,null,0],["Zarraga O.","C","Udinese",4,5.75,5.75,4],["El Azzouzi O.","C","Bologna",4,5.66,5.33,3],["Dembele A.","D","Lecce",4,6.25,6.25,2],["Kaba M.","C","Lecce",4,5.78,5.71,7],["Duncan A.","C","Venezia",4,null,null,0],["Sverko M.","D","Venezia",4,null,null,0],["Moreno M.","D","Venezia",4,5.5,5,11],["Franjić B.","D","Venezia",4,5.75,5.75,2],["Bakoune A.","D","Monza",4,5.83,5.83,6],["Forson O.","C","Monza",4,5.83,5.83,3],["Dossena A.","D","Como",4,null,null,0],["Kambwala W.","D","Como",4,6,6,1],["Ciervo R.","C","Cagliari",3,null,null,0],["Trepy Y.","A","Cagliari",3,5.83,5.83,3],["Wiafe S.","C","Genoa",3,5.9,5.8,5],["Carboni F.","D","Parma",3,5.33,5.33,3],["Ndiaye A.","D","Parma",3,5.5,5.16,3],["Libra Alvarado M.","C","Bologna",3,5.5,5.5,2],["Kone B.","C","Frosinone",3,null,null,0],["Desplanches S.","P","Frosinone",3,null,null,0],["Akpoguma K.","D","Frosinone",3,null,null,0],["Jean G.","D","Lecce",3,null,null,0],["Ndaba C.","D","Lecce",3,5.62,5.62,4],["Lauberbach L.","A","Venezia",3,5.8,5.8,5],["Antov V.","D","Monza",3,6,6,1],["Maye Y.","D","Monza",3,6,6,1],["Mout M.","C","Monza",3,5.75,6,4],["Goldaniga E.","D","Como",3,null,null,0],["Sugamele A.","A","Cagliari",2,null,null,0],["Liteta J.","C","Cagliari",2,6,6,1],["Rugani D.","D","Juventus",2,null,null,0],["Vasquez D.","P","Roma",2,6,6,1],["Pierini N.","A","Sassuolo",2,null,null,0],["Turati S.","P","Sassuolo",2,6.33,4.33,3],["Pieragnolo E.","D","Sassuolo",2,null,null,0],["Skjellerup L.","A","Sassuolo",2,null,null,0],["Luongo A.","C","Torino",2,null,null,0],["Mrozek B.","P","Udinese",2,null,null,0],["De Silvestri L.","D","Bologna",2,5.5,5.5,1],["Amey W.","D","Frosinone",2,5.5,6,2],["Fayed O.","D","Frosinone",2,5.75,5.75,2],["Fofana S.","C","Lecce",2,null,null,0],["Montipo' L.","P","Venezia",2,null,null,0],["Panada S.","C","Venezia",2,null,null,0],["Lisman K.","A","Venezia",2,null,null,0],["Dagasso M.","C","Venezia",2,5.5,5.33,3],["Ziolkowski J.","D","Monza",2,6,6,1],["Tornqvist N.","P","Monza",2,6.21,4.21,7],["Lahdo A.","C","Como",2,6.5,6.5,1],["Obric R.","D","Atalanta",1,5,4.75,4],["Pompei T.","P","Atalanta",1,null,null,0],["Radunovic B.","P","Cagliari",1,null,null,0],["Sherri A.","P","Cagliari",1,null,null,0],["Sulev I.","C","Cagliari",1,null,null,0],["Lezzerini L.","P","Fiorentina",1,null,null,0],["Christensen O.","P","Fiorentina",1,null,null,0],["Sommariva D.","P","Genoa",1,null,null,0],["Stolz F.","P","Genoa",1,null,null,0],["Doucouré M.","D","Genoa",1,null,null,0],["Neto N.","P","Juventus",1,null,null,0],["Przyborek A.","C","Lazio",1,null,null,0],["Ghidotti S.","P","Parma",1,null,null,0],["Konate A.","C","Parma",1,5,4.75,2],["De Martis De La Rosa T.","A","Parma",1,null,null,0],["Arena A.","A","Roma",1,null,null,0],["Satalino G.","P","Sassuolo",1,null,null,0],["Russo A.","P","Sassuolo",1,null,null,0],["Siviero L.","P","Torino",1,null,null,0],["Mascardi D.","P","Torino",1,5.75,3.75,2],["Padelli D.","P","Udinese",1,null,null,0],["Vinciati G.","A","Udinese",1,null,null,0],["Happonen U.","P","Bologna",1,null,null,0],["Lolic E.","P","Frosinone",1,null,null,0],["Pisseri M.","P","Frosinone",1,null,null,0],["El Azzouzi A.","C","Frosinone",1,null,null,0],["Bleve M.","P","Lecce",1,null,null,0],["Borbei A.","P","Lecce",1,null,null,0],["Penev P.","P","Lecce",1,null,null,0],["Laerke H.","C","Lecce",1,null,null,0],["Grandi M.","P","Venezia",1,null,null,0],["Dabo L.","C","Venezia",1,6,6,1],["Gomes A.","D","Venezia",1,null,null,0],["Pozzi A.","P","Venezia",1,null,null,0],["Strajnar A.","P","Monza",1,null,null,0]]};
+/* Schede squadra: da fantacalcio-online (rosa, crediti, presidente). p=[nome,ruolo,pos,squadraSerieA,eta,kapitals,MV,FM,presenze] */
+const SQ={"Athlético Bamba":{"cr":"1/423","val":"422","p":[["ROMANO Alessandro","C","CC","Cagliari",20,3,6.04,6.29,12],["JIMENEZ Alex","D","DS","Fiorentina",21,1,5.9,6.59,11],["OSTIGARD Leo","D","DC","Genoa",27,10,6,5.83,12],["BIJLOW Justin","P","POR","Genoa",28,7,6.12,4.79,12],["ZIELINSKI Piotr","C","CC","Inter",32,28,6.45,7.25,10],["MARTINEZ Lautaro","A","AC","Inter",29,173,6.6,8.8,5],["CARLOS AUGUSTO -","D","CS","Inter",27,3,6.4,7.05,10],["BISSECK Yann Aurel","D","DC","Inter",26,11,6,6.33,9],["LOFTUS-CHEEK Ruben","C","TQ","Milan",30,1,5.78,5.71,7],["DA SILVA MOREIRA Diego Manuel Jadon","C","AS","Milan",22,2,6.87,8.81,8],["CORVI Edoardo","P","POR","Parma",25,7,5.93,4.06,8],["SOULE Matias","A","AD","Roma",23,44,6.58,7.5,12],["PISILLI Niccolo","C","CC","Roma",22,1,6.22,7.11,9],["MORA CARVALHO Rodrigo","C","TQ","Roma",19,52,6.6,8.1,10],["WALUKIEWICZ Sebastian","D","DC","Sassuolo",26,1,4.83,4.16,3],["FITZ-JIM Kian","C","CC","Torino",23,1,6.06,6.56,8],["OKOYE Maduka","P","POR","Udinese",27,12,5.95,4.04,12],["BAYO Vakoun","A","AC","Udinese",29,1,5.62,5.5,4],["OYONO Anthony","D","DD","Frosinone",25,1,6.22,6.18,11],["ADORANTE Andrea","A","AC","Venezia",26,1,0,0,null],["NGONGE Cyril","A","AD","Monza",26,1,5.75,5.75,4],["VARELA Gustavo Miguel Pereira De Sousa","A","AC","Monza",21,12,6.95,10,11],["LIBERALI Mattia","C","AD","Como",19,1,6.2,6.8,5],["VALLE Álex","D","DS","Como",22,7,5.85,6.07,7],["RAMON Jacobo","D","DC","Como",21,20,6.37,7.08,12]],"pres":"Andres Da Silva"},"Real Vituzzi":{"cr":"1/385","val":"384","p":[["SPORTIELLO Marco","P","POR","Atalanta",34,2,5.5,1.5,1],["SULEMANA Kamaldeen","A","AS","Atalanta",24,1,5.5,5.5,1],["NZOLA M'Bala","A","AC","Cagliari",30,1,6.1,7.3,5],["WINKS Harry","C","CC","Cagliari",30,1,6,5.93,8],["PONGRACIC Marin","D","DC","Fiorentina",29,2,5.66,6.66,3],["MASTANTUONO Franco","C","TQ","Fiorentina",19,48,6.12,7.04,12],["BREMER Gleison","D","DC","Juventus",29,30,6.04,6.75,12],["GATTI Federico","D","DC","Juventus",28,6,6.3,7,5],["CONCEICAO Fernandes Francisco","C","AS","Juventus",24,57,6.14,6.64,7],["ZHEGROVA Edon","C","AD","Juventus",27,2,6.27,7.22,9],["ALAJBEGOVIC Kerim-Sam","C","AS","Juventus",19,14,6.1,6.45,10],["ROVELLA Nicolo","C","CC","Lazio",25,1,6.25,6.25,2],["DE BRUYNE Kevin","C","TQ","Napoli",35,60,6.37,7.2,12],["SPINAZZOLA Leonardo","D","CS","Napoli",33,5,5.93,5.93,8],["LUCCA Lorenzo","A","AC","Napoli",26,5,5.68,5.68,8],["TROILO Mariano","D","DC","Parma",23,1,5.75,5.58,12],["ROMERO José David","A","AC","Parma",23,5,6.16,6.77,9],["VLASIC Nikola","C","TQ","Torino",29,35,5.75,6,12],["ZANIOLO Nicolò","C","TQ","Udinese",27,25,6,6.71,7],["SKORUPSKI Lukasz","P","POR","Bologna",35,7,6.18,5.27,11],["RAIMONDO Antonio","A","AC","Frosinone",22,54,6.55,8.8,10],["PALMISANI Lorenzo","P","POR","Frosinone",22,5,6.41,4.75,12],["GALLO Antonino","D","DS","Lecce",26,2,5.77,5.86,11],["JESUS Juan","D","DC","Venezia",35,1,5.7,5.5,10],["SCHINGTIENNE Joël","D","DC","Venezia",24,1,5.5,5.25,6]],"pres":"Don Florentino Venturinos"},"Beggiktas":{"cr":"13/421","val":"408","p":[["VALDEPENAS Víctor Talavera","D","DS","Fiorentina",20,1,5.5,5.81,8],["EL SHAARAWY Stephan","C","AS","Genoa",34,1,6.21,6.5,7],["GUDMUNDSSON Albert","C","AD","Lazio",29,17,5.83,6.66,3],["MERET Alex","P","POR","Napoli",29,33,6.28,4.71,7],["CONTINI Nikita","P","POR","Napoli",30,1,0,0,null],["MILINKOVIC Vanja","P","POR","Napoli",29,1,6.5,5.9,5],["RRAHMANI Amir","D","DC","Napoli",32,13,6.09,6.13,11],["VALERI Emanuele","D","DS","Parma",28,6,5.83,5.79,12],["LONTANI Simone","A","AC","Parma",18,3,6.08,6.79,12],["MOLINA Nahuel","D","CD","Roma",28,18,6.15,6.35,10],["NDICKA Evan","D","DC","Roma",27,16,6.1,6.35,10],["THORSTVEDT Kristian","C","TQ","Sassuolo",27,9,5.65,5.75,10],["OBRADOR Rafa","D","DS","Sassuolo",22,1,5.8,5.8,5],["MANDRAGORA Rolando","C","CC","Torino",29,9,6.05,6.5,9],["SIMEONE Giovanni","A","AC","Torino",31,70,6.12,6.7,12],["ODGAARD Jens","C","AD","Bologna",27,9,5.81,5.77,11],["DOVBYK Artem","A","AC","Bologna",29,38,5.75,6.37,4],["MONTERISI Ilario","D","DC","Frosinone",25,3,5.85,5.75,10],["SCHMID Romano","C","TQ","Frosinone",26,1,6.41,7.16,12],["BASIC Toma","C","CC","Venezia",30,1,6,6.31,8],["YEBOAH John","A","TQ","Venezia",26,22,5.8,5.8,13],["CUTRONE Patrick","A","AC","Monza",28,1,5.6,5,5],["MANGAS Ricardo Luís Chaby","D","DS","Monza",28,1,6.08,6.45,12],["DA CUNHA Lucas","C","AS","Como",25,30,6.25,6.75,12],["DIAO Assane","A","AS","Como",21,84,6.33,7.33,6]],"pres":"Bengu Beggiokhan"},"Sté-aua":{"cr":"0/413","val":"413","p":[["SCAMACCA Gianluca","A","AC","Atalanta",27,94,5.92,6.35,7],["NJIE Alieu","C","AS","Fiorentina",21,1,6.22,7.13,11],["ATTA Arthur","C","CC","Fiorentina",23,21,5.4,5.4,5],["FRENDRUP Morten","C","CC","Genoa",25,3,5.95,5.95,11],["BARELLA Nicolò","C","CC","Inter",29,23,6.22,6.59,11],["BASTONI Alessandro","D","DC","Inter",27,12,6.04,6.22,11],["SPENCE Djed","D","CD","Inter",26,5,6,6.25,4],["DIOUF Andy","C","CC","Inter",23,20,6.22,6.66,9],["PINAMONTI Andrea","A","AC","Lazio",27,58,6,6.81,8],["BARTESAGHI Davide","D","CS","Milan",21,1,6,5.6,5],["PULISIC Christian","C","AD","Milan",28,46,6.61,8.27,9],["CHUKWUEZE Samuel","C","AD","Milan",27,3,6.21,6.5,7],["CAMARDA Francesco","A","AC","Milan",18,2,5,5,1],["SANTOS Alisson","A","AS","Napoli",24,16,6.12,6.12,4],["DEL PRATO Enrico","D","DD","Parma",27,5,5.83,5.7,12],["GOLLINI Pierluigi","P","POR","Roma",31,1,6.4,5,5],["SVILAR Mile","P","POR","Roma",27,35,6.5,5.83,6],["CASTRO Santiago","A","AC","Roma",22,17,6.18,6.68,8],["DE MARZI GIORGIO Giorgio","P","POR","Roma",19,1,0,0,null],["BAKOLA Darryl","C","TQ","Sassuolo",19,1,6,6.22,9],["ADAMS Akor Jerome","A","AC","Venezia",26,18,5.69,6.15,13],["KEMPF Marc","D","DC","Como",31,2,6.12,6.12,8],["SMOLCIC Ivan","D","DD","Como",26,2,5.9,5.9,5],["COUTO Yan Bueno","D","DD","Como",24,6,6.09,6.36,11],["CHALOBAH Trevoh","D","DC","Como",27,9,6.2,6.2,5]],"pres":"Stefanu Righettu"},"Paris Saint-Guerrin":{"cr":"1/414","val":"413","p":[["GNONTO Degnand Wilfried","A","AD","Fiorentina",23,3,5.56,5.43,8],["CALHANOGLU Hakan","C","CC","Inter",32,53,6.35,7.2,10],["PINSOGLIO Carlo","P","POR","Juventus",36,1,0,0,null],["VICARIO Guglielmo","P","POR","Juventus",30,33,6.16,5.16,12],["MCKENNIE Weston","C","CC","Juventus",28,16,6,6.27,9],["EKHATOR Jeff","A","AC","Juventus",20,1,0,0,null],["GRABARA Kamil","P","POR","Juventus",27,1,0,0,null],["WOLTEMADE Nick","A","AC","Juventus",24,72,6.05,6.83,9],["SARR Pape Matar","C","CC","Juventus",24,1,5.58,5.58,6],["PROVSTGAARD Oliver","D","DC","Lazio",23,1,6.05,6.2,10],["BUONGIORNO Alessandro","D","DC","Napoli",27,1,0,0,null],["LOBOTKA Stanislav","C","CC","Napoli",32,2,6.31,6.68,8],["DIEGO CARLOS Santos Silva","D","DC","Parma",33,1,5.41,5,6],["DYBALA Paulo","A","TQ","Roma",33,91,6.78,7.35,7],["HERMOSO Mario","D","DC","Roma",31,16,6.31,6.77,11],["WESLEY França Lima","D","CD","Roma",23,39,6.55,7.15,10],["LAURIENTE Armand","A","AD","Sassuolo",28,22,6.12,6.66,12],["LEYSEN Fedde","D","DC","Sassuolo",23,1,6.16,6.25,6],["ZAPATA Duvan","A","AC","Torino",35,1,5.66,5.66,3],["COMUZZO Pietro","D","DC","Torino",21,2,5.86,6.04,11],["ORSOLINI Riccardo","C","AD","Bologna",29,39,6.21,7.07,7],["POBEGA Tommaso","C","CC","Bologna",27,1,6.29,6.66,12],["MONTEIRO Joel Almada","C","AD","Lecce",27,1,5.64,6.07,7],["HAPS Ridgeciano","D","CS","Venezia",33,1,5.7,5.75,10],["FOLORUNSHO Michael","C","TQ","Monza",28,1,5.5,5.3,5]],"pres":"Matthieu Guerrin"},"Aston Gilla":{"cr":"1/426","val":"425","p":[["ZALEWSKI Nicola","C","TQ","Atalanta",24,1,6.33,7.22,9],["EDERSON -","C","TQ","Atalanta",27,27,5.58,5.95,12],["ZE PEDRO da Silva Figueiredo Freitas","D","DC","Cagliari",29,2,5.83,5.7,12],["RANIERI Luca","D","DC","Fiorentina",27,1,5.4,5.2,5],["STONES John","D","DC","Inter",32,5,5.83,5.83,3],["SUCIC Petar","C","CC","Inter",23,3,6.15,6.75,10],["BOGA Jeremie","A","AS","Juventus",29,5,5.92,6.35,7],["KALULU Pierre","D","DC","Juventus",26,12,5.9,5.9,11],["ISAKSEN Gustav","C","AC","Lazio",25,2,6.54,7.77,11],["NOSLIN Tijjani","A","AC","Lazio",27,4,6.7,8.9,10],["SUTALO Josip","D","DC","Lazio",26,1,6,5.75,8],["HUTCHINSON Omari Giraud","C","AD","Milan",23,1,6.12,6.87,4],["BERARDI Domenico","A","AD","Sassuolo",32,94,5.8,6.25,10],["DOIG Josh","D","DS","Sassuolo",24,3,5.86,6.13,11],["KAMARA Hassane","D","CS","Udinese",32,4,5.91,6.45,12],["KARLSTROM Jesper","C","CC","Udinese",31,2,5.79,5.87,12],["KVERNADZE Giorgi","A","AS","Frosinone",23,6,6.62,7.62,12],["CALVANI Gabriele","D","DC","Frosinone",22,1,6,5.72,11],["GEUBBELS Willem","A","AC","Lecce",25,3,5.28,5.28,7],["VIGORITO Mauro","P","POR","Como",36,1,0,0,null],["BUTEZ Jean","P","POR","Como",31,31,6,5.33,9],["CAQUERET Maxence","C","CC","Como",26,3,6.16,6.33,9],["DOUVIKAS Tasos","A","AS","Como",27,117,6.16,7.41,12],["BATURINA Martin","C","TQ","Como",23,71,6.18,6.9,11],["SANCHEZ Robert Lync","P","POR","Como",29,1,6.33,5,3]],"pres":"Sir Francis Gilla"},"Bayer Federkusen":{"cr":"5/357","val":"352","p":[["KESSIE Franck","C","CC","Atalanta",30,18,6.12,7.5,4],["ELMAS Eljif","C","CC","Atalanta",27,2,5.87,6.56,8],["KOSSOUNOU Odilon","D","DC","Atalanta",25,5,5.5,5.5,4],["ADOPO Ndary","C","CC","Cagliari",26,1,5.91,6.33,12],["CAPRILE Elia","P","POR","Cagliari",25,7,6.5,5.08,12],["RODRIGUEZ Juan","D","DC","Cagliari",21,1,5.79,5.66,12],["MENDY Paul","A","AC","Cagliari",19,1,6.12,6.54,12],["OSMAJIC Milutin","A","AC","Genoa",27,3,6.31,8.04,11],["ESPOSITO FP Francesco Pio","A","AC","Inter",21,120,6.6,8.4,10],["GONZALEZ Nicolas","C","AS","Juventus",28,36,6.16,6.66,6],["KOLO MUANI Randal","A","AC","Juventus",28,122,5.66,6.29,12],["NUNO TAVARES -","D","DS","Lazio",26,8,6.5,7.1,10],["DE WINTER Koni","D","DC","Milan",24,3,6.04,5.91,12],["CISSE Alphadjo","C","AS","Milan",20,21,6.64,9.07,7],["ESTUPINAN Pervis","D","CS","Milan",28,1,5.75,5.62,8],["MARIN Rafa","D","DC","Napoli",24,1,5.77,5.9,11],["KEITA Mandela","C","CC","Parma",24,2,5.79,5.75,12],["ELPHEGE Nesta","A","AC","Parma",25,1,5.78,6.35,7],["MATIC Nemanja","C","CC","Sassuolo",38,5,6.22,6.36,11],["PERRI Lucas Estella","P","POR","Torino",29,6,6.05,4.65,10],["KABASELE Christian","D","DC","Udinese",35,7,5.37,5.37,8],["PICCOLI Roberto","A","AC","Bologna",25,20,5.83,6.16,9],["HOLM Emil","D","DD","Bologna",26,3,6.12,6,4],["BUSIO Gianluca","C","CC","Venezia",24,2,5.93,6.12,8],["THIAM Demba","P","POR","Monza",28,1,5.5,3.75,4]],"pres":"Fred Bandrilstoffen"},"Panathinikos":{"cr":"0/374","val":"374","p":[["BELLANOVA Raoul","D","DD","Atalanta",26,2,5.78,5.85,7],["SAMARDZIC Lazar","C","TQ","Atalanta",24,15,5.87,6.25,8],["ROWE Jonathan","C","AS","Atalanta",23,15,5.65,5.75,10],["MINA Yerry","D","DC","Cagliari",32,5,5.62,5.62,4],["DE GEA David","P","POR","Fiorentina",36,16,5.83,3.45,12],["ELLERTSSON Mikael","C","CC","Genoa",24,2,6.04,6.45,12],["FRATTESI Davide","C","CC","Lazio",27,63,6.41,7.41,12],["DI LORENZO Giovanni","D","DD","Napoli",33,12,6,6.15,10],["HOJLUND Rasmus","A","AC","Napoli",23,141,6.18,7,11],["TOURE El Bilal","A","AC","Parma",25,4,5.66,5.75,12],["MURIC Arijanet","P","POR","Sassuolo",28,6,5.55,3.44,9],["BOWIE Kieron","A","AC","Sassuolo",24,12,5.79,6,12],["ISMAJLI Ardian","D","DC","Torino",30,2,6.04,5.95,11],["FORTINI Niccolo","D","CS","Torino",20,1,6,6,5],["DAVIS Keinan","A","AC","Udinese",28,90,5.75,5.9,10],["UNAI GOMEZ Etxebarria","C","TQ","Udinese",23,1,5.56,5.68,8],["CAMBIAGHI Nicolo","C","AS","Bologna",26,4,6.19,6.38,13],["FERGUSON Lewis","C","TQ","Bologna",27,4,6.11,6.11,13],["PESSINA Massimo","P","POR","Bologna",19,1,5.5,4.5,2],["ENEM Jay","A","AC","Bologna",23,1,6.25,7.75,2],["BRACAGLIA Gabriele","D","DS","Frosinone",23,1,6.15,6.3,10],["GASPAR Kialonda","D","DC","Lecce",29,1,5.57,5.42,7],["BIRINDELLI Samuele","D","CD","Monza",27,1,5.95,6.04,11],["ROBINSON Jay","A","TQ","Monza",19,1,6.61,7.72,9],["RODRIGUEZ Jesús","C","AS","Como",21,1,5.87,5.87,4]],"pres":"Niklas Valtancoulapoulos"},"AC Corsi":{"cr":"3/416","val":"413","p":[["ZAPPACOSTA Davide","D","DD","Atalanta",34,3,5.55,5.4,10],["GAETANO Gianluca","C","CC","Atalanta",26,2,5.92,6.35,7],["DE KETELAERE Charles","A","TQ","Atalanta",25,46,6.04,6.91,12],["KRISTENSEN Thomas","D","DC","Atalanta",24,2,5.25,5.12,4],["FAZZINI Jacopo","C","TQ","Cagliari",23,4,5.85,5.78,7],["KEVIN CARLOS Omoruyi Benjamin","A","AC","Cagliari",25,3,5.5,5.4,5],["BALDANZI Tommaso","C","TQ","Genoa",23,4,6.06,6.68,8],["DI GENNARO Raffaele","P","POR","Inter",33,1,0,0,null],["PROVEDEL Ivan","P","POR","Inter",32,1,6.25,5.75,2],["MARTINEZ Josep","P","POR","Inter",28,35,6.1,4.5,10],["CAMBIASO Andrea","D","CS","Juventus",26,6,5.57,5.64,7],["LUCUMI Jhon","D","DC","Juventus",28,5,5.8,5.65,10],["ZACCAGNI Mattia","C","TQ","Lazio",31,31,6.4,7.05,10],["POLITANO Matteo","C","AD","Napoli",33,29,6.13,6.9,11],["NERES David Campos","A","AS","Napoli",29,12,5.83,5.83,3],["BERNABE Adrian","C","CC","Parma",25,2,5.64,5.21,7],["MALEN Donyell","A","AC","Roma",27,174,6.81,10.13,11],["VOLPATO Cristian","C","TQ","Sassuolo",23,4,6.5,7.12,4],["ADZIC Vasilije","C","TQ","Sassuolo",20,15,6.11,7.22,9],["BELGHALI Rafik","D","CD","Torino",24,2,6.25,6.75,10],["THEATE Arthur","D","DC","Bologna",26,6,6,6.25,10],["HEGGEM Torbjørn","D","DC","Bologna",27,1,5.71,5.5,7],["GHEDJEMIS Fares","A","TQ","Frosinone",24,5,6.5,7.2,10],["STULIC Nikola","A","AC","Lecce",25,2,5.37,5.37,8],["PESSINA Matteo","C","CC","Monza",29,4,7,8,1]],"pres":"Alessandro Accorsi"},"Mitchester United":{"cr":"0/528","val":"528","p":[["CARNESECCHI Marco","P","POR","Atalanta",26,29,6.4,4.95,11],["KRSTOVIC Nikola","A","AC","Atalanta",26,38,6.16,8.04,12],["MALDINI Daniel","A","TQ","Cagliari",25,6,6.29,7.54,12],["DRAGUSIN Radu","D","DC","Fiorentina",24,4,5.29,5.25,12],["GONCALVES Pedro António Pereira","C","AD","Fiorentina",28,3,6,6.4,5],["DIMARCO Federico","D","CS","Inter",29,47,6.13,6.31,11],["AKANJI Manuel","D","DC","Inter",31,11,5.95,6.04,11],["KOOPMEINERS Teun","C","CC","Juventus",28,9,6.33,7.11,9],["YILDIZ Kenan","A","AS","Juventus",21,41,5.5,5.5,1],["PAVLOVIC Strahinja","D","DC","Milan",25,8,6.13,6.09,11],["ANGUISSA André Zambo","C","CC","Napoli",31,5,5.75,6.06,8],["MCTOMINAY Scott","C","CC","Napoli",30,56,6.11,7.11,9],["CRISTANTE Bryan","C","CC","Roma",31,3,6.4,6.7,10],["MANCINI Gianluca","D","DC","Roma",30,16,6.11,6.22,9],["LULLI Emanuele","D","CD","Roma",19,1,6.57,7.71,7],["ESPOSITO S Sebastiano","A","AC","Sassuolo",24,6,6.25,7.25,8],["ADAMS Che","A","AC","Torino",30,13,6.4,7.6,10],["SOLET Oumar","D","DC","Udinese",26,9,5.85,5.78,7],["CALO Giacomo","C","CC","Frosinone",29,5,6.66,8.04,12],["FALCONE Wladimiro","P","POR","Lecce",31,5,6.16,4.04,12],["BERISHA Medon","C","CC","Lecce",23,1,0,0,null],["TIAGO GABRIEL Coelho Oliveira","D","DC","Lecce",22,2,5.81,6.31,11],["STANKOVIC Filip","P","POR","Venezia",24,1,6.38,4.69,13],["COLPANI Andrea","C","CC","Monza",27,7,5.83,6.33,6],["PAZ Nico","C","TQ","Como",22,76,6.27,7.31,11]],"pres":"Mitch Buchannon"},"Ciruzeiro":{"cr":"0/428","val":"428","p":[["RASPADORI Giacomo","A","AC","Atalanta",26,11,6,6.6,5],["BETO -","A","AC","Fiorentina",28,33,5.75,5.75,6],["PELLEGRINO Mateo","A","AC","Fiorentina",25,30,5.75,6.66,12],["NDOUR Cher","C","CC","Fiorentina",22,2,5.62,5.75,12],["COLOMBO Lorenzo","A","AC","Genoa",24,23,5.85,5.71,7],["VASQUEZ Johan","D","DC","Genoa",28,6,5.77,5.68,11],["MARCANDALLI Alessandro","D","DC","Genoa",24,3,5.58,5.5,12],["THURAM Marcus","A","AC","Inter",29,130,6.72,8.59,11],["BONNY Ange-Yoan","A","AC","Inter",23,15,6.21,7.07,7],["JONES Curtis","C","CC","Inter",25,10,5.8,5.8,5],["CELIK Zeki","D","DD","Juventus",29,9,5.83,5.88,9],["DOUGLAS LUIZ -","C","CC","Juventus",28,5,5.75,6.08,12],["TAYLOR Kenneth","C","CC","Lazio",24,6,6.5,7.08,12],["MODRIC Luka","C","CC","Milan",41,7,6.33,6.45,12],["TERRACCIANO Pietro","P","POR","Milan",36,1,0,0,null],["RABIOT Adrien","C","CC","Milan",31,43,6.75,8.75,10],["MAIGNAN Mike","P","POR","Milan",31,30,6.25,5.08,12],["TORRIANI Lorenzo","P","POR","Milan",21,1,0,0,null],["IDZES Jay","D","DC","Sassuolo",26,2,5.75,5.66,6],["CACCIAMANI Alessio","C","CS","Torino",19,10,5.95,6.04,11],["VOJVODA Mergim","D","CD","Udinese",31,4,5.54,5.54,11],["ZORTEA Nadir","D","DD","Bologna",27,1,5.86,6.13,11],["MIRANDA Juan","D","DS","Bologna",26,4,6.4,6.85,10],["MILLA Luis Manzanares","C","CC","Como",32,13,6.11,6.05,9],["KAIKI Bruno Da Silva","D","DS","Como",23,3,6.33,6.72,9]],"pres":"Marcos Joga Bem Preto Ciruzinho"},"Flucinense":{"cr":"0/390","val":"390","p":[["PASALIC Mario","C","CC","Atalanta",31,4,5.55,5.55,9],["SCALVINI Giorgio","D","DC","Atalanta",23,10,5.6,5.55,10],["BERNASCONI Lorenzo","D","DS","Atalanta",23,4,5.5,5.5,9],["OBERT Adam","D","DC","Cagliari",24,2,5.5,5.5,11],["FAGIOLI Nicolo","C","CC","Fiorentina",25,6,5.77,5.9,11],["DODO -","D","CD","Fiorentina",28,2,5.5,5.33,3],["VITINHA -","A","AC","Genoa",26,3,5.8,5.75,10],["CANCELLIERI Matteo","C","AD","Lazio",24,7,6.14,6.64,7],["RENZETTI Davide","P","POR","Lazio",20,1,0,0,null],["MANDAS Christos","P","POR","Lazio",25,24,6.45,5.95,12],["MOTTA Edoardo","P","POR","Lazio",21,1,0,0,null],["DOEKHI Danilho","D","DC","Lazio",28,2,6.3,6.4,5],["GILA Mario","D","DC","Milan",26,16,6.45,6.65,10],["RAMOS Goncalo Matias","A","AC","Milan",25,140,6.08,6.66,12],["KONE Manu","C","CC","Roma",25,9,6.5,7.12,8],["CINQUEGRANO Simone","D","CD","Sassuolo",22,1,5.68,5.93,8],["CASADEI Cesare","C","TQ","Torino",23,4,5.5,5.5,3],["EKKELENKAMP Jurgen","C","TQ","Udinese",26,12,6.04,6.87,12],["BERNARDESCHI Federico","C","CD","Bologna",32,22,6.29,6.91,12],["BOBCEK Tomáš","A","AC","Frosinone",25,1,5.83,5.83,3],["VEIGA Danilo de Melo","D","DD","Lecce",24,1,5.7,5.79,12],["N’DRI Konan","A","AD","Lecce",26,1,6,6.22,11],["DANY MOTA -","A","AC","Monza",28,1,6.31,6.56,8],["KEAN Moise","A","AC","Como",26,125,6,6.25,4],["PERRONE Maximo","C","CC","Como",23,3,5.95,5.95,12]],"pres":"Luciano De Assis Faragüteira"}};
+function render(E){
+ document.getElementById('sub').textContent=`${E.titolo} · ${E.date} · aggiornata al ${E.agg}`;
+ const a=E.apertura;
+ let p1=`<div class="tools"><button id="pdfbtn" type="button">⬇ Salva in PDF</button><span id="pdfmsg">Si apre la stampa: scegli «Salva come PDF». Vengono incluse tutte e tre le pagine.</span></div><div class="lead"><div class="kick">${a.kick}</div><h2>${a.titolo}</h2>${a.testo.map(t=>`<p>${t}</p>`).join('')}</div>`;
+ p1+=`<h2>Le partite</h2><div class="grid">`+E.partite.map(m=>`<div class="card"><div class="when">${E.titolo} · campionato</div>
+  <div class="sc"><span class="t">${m.c}</span><span class="n">${m.gc}–${m.gt}</span><span class="t">${m.t}</span></div>
+  <div class="fm"><span>${f(m.fc,1)} · ${m.mc}</span><span>${f(m.ft,1)} · ${m.mt}</span></div>
+  <h3>${m.h}</h3><p>${m.x}</p>
+  <div class="chips">${m.ch.map(x=>`<span class="chip up">${m.c}: ${x}</span>`).join('')}${m.ct.map(x=>`<span class="chip up">${m.t}: ${x}</span>`).join('')}</div>
+  <div class="chips"><span class="chip dn">In panchina: ${m.c} ${m.ec} pt · ${m.t} ${m.et} pt</span></div></div>`).join('')+`</div>`;
+ p1+=`<h2>La classifica</h2><div class="tw"><table><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Pt</th><th>FM</th><th>Mov.</th><th>Fortuna</th></tr>`+
+  E.classifica.map(r=>`<tr><td>${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td><b>${r[9]}</b></td><td>${f(r[10])}</td><td>${arrow(r[1])}</td><td class="${r[11]>0?'up':r[11]<0?'dn':''}">${sgn(r[11])}</td></tr>`).join('')+`</table></div>`+
+  `<div class="note">FM = fantamedia media a partita. Mov. = posizioni rispetto alla giornata precedente. Fortuna = punti reali meno punti attesi.</div>`+E.classCommento.map(t=>`<p>${t}</p>`).join('');
+ document.getElementById('p1').innerHTML=p1;
+ document.getElementById('pdfbtn').onclick=()=>{const m=document.getElementById('pdfmsg');try{window.print();m.textContent='Se non si apre nulla, apri la gazzetta in una scheda del browser e riprova (nell\'anteprima di Claude la stampa è bloccata).'}catch(e){m.textContent='Stampa non disponibile qui: apri la gazzetta in una scheda del browser e riprova.'}};
+
+ let p2=`<h2>Pagelle degli allenatori</h2><div class="tw"><table><tr><th>#</th><th>Squadra</th><th>Schierata</th><th>Ideale</th><th>Persi</th><th>Resa</th></tr>`+
+  [...E.formazioni].sort((x,y)=>y[1]/y[2]-x[1]/x[2]||y[1]-x[1]).map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${f(r[1],1)} <small>${r[3]}</small></td><td>${f(r[2],1)} <small>${r[4]}</small></td><td class="${r[2]-r[1]>=5?'dn':''}">${f(r[2]-r[1],1)}</td><td>${f(r[1]/r[2]*100,1)}%</td></tr>`).join('')+`</table></div>`+E.formCommento.map(t=>`<p>${t}</p>`).join('');
+ const pr=E.premi;
+ p2+=`<h2>Top &amp; Flop</h2><div class="two">
+  <div class="box"><h3>I migliori</h3><ul class="l">${pr.top.map(x=>`<li><b>${x[0]}</b> (${x[1]}) ${f(x[2],1)} · ${x[3]}</li>`).join('')}</ul></div>
+  <div class="box"><h3>I peggiori</h3><ul class="l">${pr.flop.map(x=>`<li><b>${x[0]}</b> (${x[1]}) ${f(x[2],1)} · ${x[3]}</li>`).join('')}</ul></div>
+  <div class="box"><h3>Gli affari d'asta</h3><ul class="l">${pr.affari.map(x=>`<li><b>${x[0]}</b> (${x[1]}): pagato ${x[2]}, ha reso ${f(x[3],1)}</li>`).join('')}</ul></div>
+  <div class="box"><h3>I flop costosi</h3><ul class="l">${pr.caro.map(x=>`<li><b>${x[0]}</b> (${x[1]}): pagato ${x[2]}, ha reso ${f(x[3],1)}</li>`).join('')}</ul></div></div>`;
+ p2+=`<h2>Le coppe</h2>`+E.coppe.map(c=>`<div class="box" style="margin-bottom:12px"><h3>${c.nome}</h3>
+  ${c.gare.map(g=>`<div class="sc"><span class="t">${g[0]}</span><span class="n">${g[2]}–${g[5]}</span><span class="t">${g[3]}</span></div><div class="fm"><span>${f(g[1],1)}</span><span>${f(g[4],1)}</span></div>`).join('')}
+  <div class="tw"><table><tr><th>#</th><th>Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>Pt</th></tr>${c.tab.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td><b>${r[7]}</b></td></tr>`).join('')}</table></div><p>${c.x}</p></div>`).join('')+`<div class="note">${E.coppeNote}</div>`;
+ const m=E.mercato;
+ p2+=`<h2>Mercato</h2><p>${m.intro}</p><div class="tw"><table><tr><th>Squadra</th><th>Quando</th><th>Mossa</th><th>Resa nella 12ª</th></tr>${m.mosse.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td>${r[1]}</td><td style="text-align:left;white-space:normal">${r[2]}</td><td style="text-align:left;white-space:normal">${r[3]}</td></tr>`).join('')}</table></div><p class="note">${m.prima}</p><p>${m.commento}</p>`;
+ const n=E.anteprima;
+ p2+=`<h2>Anteprima: ${n.data}</h2><div class="grid">${n.gare.map(g=>`<div class="card"><div class="sc"><span class="t">${g[0]}</span><span class="n">vs</span><span class="t">${g[1]}</span></div><p>${g[2]}</p></div>`).join('')}</div>`;
+ document.getElementById('p2').innerHTML=p2;
+ const s=E.satira;
+ const cp=[...s.costo].sort((x,y)=>x[2]/x[3]-y[2]/y[3]);
+ document.getElementById('p3').innerHTML=`<div class="lead"><div class="kick">${s.kick}</div><h2>${s.titolo}</h2>${s.testo.map(t=>`<p>${t}</p>`).join('')}</div>
+  <h2>Gli Oscar del Cinico</h2><div class="grid">${s.premi.map(x=>`<div class="card"><span class="tag">${x[0]}</span><h3 style="margin-top:6px">${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div>
+  <h2>Pagelle senza pietà</h2><div class="tw"><table><tr><th>Voto</th><th>Squadra</th><th style="text-align:left">Il commento</th></tr>${s.pagelle.map(r=>`<tr><td><b>${r[1]}</b></td><td>${r[0]}</td><td style="text-align:left;white-space:normal;min-width:220px">${r[2]}</td></tr>`).join('')}</table></div>
+  <h2>Quanto costa un punto?</h2><div class="tw"><table><tr><th>#</th><th>Giocatore</th><th>Pagato</th><th>Resa 12ª</th><th>Kapitals/punto</th></tr>${cp.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]} <small>${r[1]}</small></td><td>${r[2]}</td><td>${f(r[3],1)}</td><td class="${r[2]/r[3]>15?'dn':r[2]/r[3]<1?'up':''}">${f(r[2]/r[3],1)}</td></tr>`).join('')}</table></div>
+  <div class="note">Prezzo pagato all'asta diviso la fantamedia della sola 12ª giornata: un campione di una partita, quindi non una sentenza.</div>
+  <h2>Piccoli annunci</h2><div class="grid">${s.annunci.map(a=>`<div class="card"><p>${a}</p></div>`).join('')}</div>
+  <p class="note" style="margin-top:16px;text-align:center"><i>${s.chiusa}</i></p>`;
+
+ const N=E.prossima;
+ const ptn=Object.fromEntries(E.classifica.map(r=>[r[2],r[9]]));
+ const posz=(pts,name)=>{const o=E.classifica.filter(r=>r[2]!==name).map(r=>r[9]);const a=1+o.filter(x=>x>pts).length,b=1+o.filter(x=>x>=pts).length;return a===b?a+'°':a+'°–'+b+'°'};
+ const FQ=Object.fromEntries(N.forme.map(r=>[r[0],r]));
+ const prm=`<div class="tw"><table class="st"><tr><th style="text-align:left">Gara</th><th>Punti attesi</th><th>1</th><th>X</th><th>2</th><th>Esito più probabile</th><th>Undici (FM)</th></tr>${N.r13.map(g=>`<tr><td class="ttl" style="text-align:left;white-space:normal;min-width:150px">${g[0]} – ${g[1]}</td><td data-l="Punti attesi">${f(g[2],1)} – ${f(g[3],1)}</td><td class="p" data-l="1 · Casa">${g[4]}%</td><td class="p" data-l="X · Pari">${g[5]}%</td><td class="p" data-l="2 · Ospite">${g[6]}%</td><td data-l="Esito più probabile"><b>${g[7]}</b></td><td data-l="Undici (FM)">${FQ[g[0]]&&FQ[g[1]]?f(FQ[g[0]][2],1)+' – '+f(FQ[g[1]][2],1):'–'}</td></tr>`).join('')}</table></div>`;
+ const lett=`<div class="grid">${N.r13.map(g=>`<div class="card"><div class="sc"><span class="t">${g[0]}</span><span class="n">vs</span><span class="t">${g[1]}</span></div><p>${g[8]}</p></div>`).join('')}</div>`;
+ const frm=!N.forme.length?'<p class="note">Le formazioni del prossimo turno non sono ancora state consegnate: l\'analisi arriva a turno chiuso.</p>':`<div class="tw"><table class="st"><tr><th>#</th><th style="text-align:left">Squadra</th><th>Modulo</th><th>FM undici</th><th>Ideale</th><th>Persi</th><th style="text-align:left">Cambi che miglioravano</th></tr>${N.forme.map((r,i)=>`<tr><td class="num">${i+1}</td><td class="ttl" style="text-align:left">${r[0]}</td><td data-l="Modulo">${r[1]}</td><td data-l="FM undici">${f(r[2],1)}</td><td data-l="Ideale (modulo)">${f(r[3],1)} (${r[5]})</td><td data-l="Punti persi"><b>${f(r[4],1)}</b></td><td class="chg" data-l="Cambi che miglioravano" style="text-align:left;white-space:normal;min-width:220px">${r[6]}</td></tr>`).join('')}</table></div>`;
+ const need=N.r13.flatMap(g=>[g[0],g[1]]).map(t=>{const p=ptn[t];return `<tr><td style="text-align:left">${t}</td><td>${p}</td><td>${p+3} · ${posz(p+3,t)}</td><td>${p+1} · ${posz(p+1,t)}</td><td>${p} · ${posz(p,t)}</td></tr>`}).join('');
+ const ep={};E.classifica.forEach(r=>ep[r[2]]=r[9]);N.r13.forEach(g=>{ep[g[0]]+=3*g[4]/100+g[5]/100;ep[g[1]]+=3*g[6]/100+g[5]/100});
+ const proj=Object.entries(ep).sort((a,b)=>b[1]-a[1]);
+
+ const PV=EDIZIONI[EDIZIONI.indexOf(E)+1];
+ const ver=(()=>{const hd=`<h2>Verifica dei pronostici${PV&&PV.prossima&&PV.num+1===E.num?` della ${E.num}ª`:''}</h2>`;
+  if(!PV||!PV.prossima||!PV.prossima.r13||!PV.prossima.r13.length||PV.num+1!==E.num)return hd+`<p class="note">La verifica parte dalla prossima edizione: dopo la ${E.num+1}ª giornata qui compare il confronto tra i pronostici di questa pagina e i risultati reali.</p>`;
+  const R=PV.prossima.r13.map(g=>{const m=E.partite.find(x=>x.c===g[0]&&x.t===g[1]);if(!m)return null;const real=m.gc>m.gt?'1':m.gc===m.gt?'X':'2';const pm=Math.max(g[4],g[5],g[6]);const pr=g[4]===pm?'1':g[6]===pm?'2':'X';const pa=real==='1'?g[4]:real==='X'?g[5]:g[6];const ex=String(g[7]).replace(/[–−]/g,'-')===m.gc+'-'+m.gt;return{g,m,real,pr,pa,ex}}).filter(Boolean);
+  if(!R.length)return hd+`<p class="note">I risultati della ${E.num}ª non coincidono con le gare pronosticate: nessun confronto possibile.</p>`;
+  const h1=R.filter(x=>x.pr===x.real).length,hx=R.filter(x=>x.ex).length,avg=R.reduce((a,x)=>a+x.pa,0)/R.length;
+  return hd+`<div class="grid"><div class="card"><span class="tag">Esito 1/X/2</span><h3 style="margin-top:6px">${h1} su ${R.length}</h3><p>Gare in cui l'esito più probabile secondo il modello era quello giusto.</p></div><div class="card"><span class="tag">Risultato esatto</span><h3 style="margin-top:6px">${hx} su ${R.length}</h3><p>Gare in cui il punteggio in gol indicato è uscito davvero.</p></div><div class="card"><span class="tag">Probabilità sull'esito reale</span><h3 style="margin-top:6px">${f(avg,0)}%</h3><p>Media della probabilità che il modello dava all'esito poi uscito. Con tre esiti equiprobabili sarebbe 33%.</p></div></div>
+  <div class="tw"><table class="st"><tr><th style="text-align:left">Gara</th><th>Pronostico</th><th>Prob. (1 · X · 2)</th><th>Risultato</th><th>Esito</th></tr>${R.map(x=>`<tr><td class="ttl" style="text-align:left">${x.g[0]} – ${x.g[1]}</td><td data-l="Pronostico"><b>${x.g[7]}</b> (${x.pr})</td><td data-l="Prob. (1 · X · 2)">${x.g[4]}% · ${x.g[5]}% · ${x.g[6]}%</td><td data-l="Risultato"><b>${x.m.gc}–${x.m.gt}</b> (${x.real})</td><td data-l="Esito">${x.pr===x.real?'✓ esito':'✗ esito'}${x.ex?' · ✓ risultato':''}</td></tr>`).join('')}</table></div>
+  <div class="note">Confronto tra i pronostici pubblicati nella ${PV.titolo.split(':')[0]||'edizione precedente'} e i risultati reali. Un pronostico probabilistico non è mai «giusto» o «sbagliato» su una sola gara: conta la media su molte giornate.</div>`})();
+ document.getElementById('p4').innerHTML=`<div class="lead"><div class="kick">${N.kick}</div><h2>${N.titolo}</h2><p>${N.intro}</p></div>
+  <h2>Pronostici della ${E.num+1}ª</h2>${prm}
+  <div class="note">1/X/2: vittoria della squadra di casa, pareggio, vittoria della squadra in trasferta. Punti attesi e undici (somma delle fantamedie stagionali dei titolari): casa – trasferta.</div>
+  ${lett}
+  ${ver}
+  <h2>Le formazioni: chi ha schierato meglio</h2>${frm}
+  ${N.forme.length?'<div class="note">FM undici: somma delle fantamedie stagionali dei titolari. Ideale: miglior undici possibile con i giocatori della rosa (modulo indicato). Persi: differenza tra i due.</div>':''}
+  <div class="grid">${(N.formCommento||[]).map(x=>`<div class="card"><p>${x}</p></div>`).join('')}</div>
+  <h2>Sfide salienti</h2><div class="grid">${N.salienti.map(x=>`<div class="card"><span class="tag">${x[0]}</span><p style="margin-top:6px">${x[1]}</p></div>`).join('')}</div>
+  <h2>A chi serve cosa</h2><div class="tw"><table><tr><th style="text-align:left">Squadra</th><th>Oggi</th><th>Se vince</th><th>Se pareggia</th><th>Se perde</th></tr>${need}</table></div>
+  <div class="note">Punti · posizione in classifica se tutte le altre squadre restano ferme a oggi. Con parità di punti è indicata la forchetta: i criteri di spareggio non sono conteggiati.</div>
+  <h2>Classifica proiettata dopo la 13ª</h2><div class="tw"><table><tr><th>#</th><th style="text-align:left">Squadra</th><th>Oggi</th><th>Punti attesi</th></tr>${proj.map((r,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${r[0]}</td><td>${ptn[r[0]]}</td><td><b>${f(r[1],1)}</b></td></tr>`).join('')}</table></div>
+  <div class="note">Punti attesi = punti oggi + 3 × probabilità di vittoria + 1 × probabilità di pareggio.</div>
+  <h2>Cosa potrebbe succedere</h2><div class="grid">${N.scenari.map(x=>`<div class="card"><p>${x}</p></div>`).join('')}</div>
+  <div class="box" style="margin-top:14px"><p>${N.modello}</p></div>`;
+ const T=E.toto,A=T.aperta;const KEY='fipepToto';let MEM={};
+ const ldT=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return MEM}};
+ const svT=o=>{MEM=o;try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}};
+ const teams=E.classifica.map(r=>r[2]).sort((a,b)=>a.localeCompare(b));
+ const esitoOf=(h,a)=>{const m=E.partite.find(p=>p.c===h&&p.t===a);return m?(m.gc>m.gt?'1':m.gc===m.gt?'X':'2'):'?'};
+ const aperta=()=>new Date()<new Date(A.chiusura);
+ const SB={u:'https://txmmrnepewgatrmdsips.supabase.co',k:'sb_publishable_J1FnBc4ydBaX5CU_ZJ_1pg_KmRW3zXe'};
+ let REM={},remOk=null,pinv='';
+ const rpc=(fn,body)=>fetch(SB.u+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+ const loadRem=()=>rpc('leggi_pronostici',{p_g:A.g}).then(rows=>{REM={};rows.forEach(r=>{REM[r.squadra]=r.esiti});remOk=true;drawT()}).catch(()=>{remOk=false;drawT()});
+ const allPron=()=>{const l=ldT()['g'+A.g]||{};const rem=Object.fromEntries(Object.entries(REM).filter(x=>x[1]));return Object.assign({},A.pron||{},rem,l)};
+ const bets=()=>new Set([...Object.keys(allPron()),...Object.keys(REM)]);
+ const T5=document.getElementById('p5');let pick=[],selT='';
+ function classTT(){const P={};teams.forEach(t=>P[t]={tot:0,last:null,gio:0});
+  T.storico.forEach((r,ri)=>{const es=r.esiti||r.gare.map(g=>esitoOf(g[0],g[1])).join('');teams.forEach(t=>{const p=(r.pron||{})[t];if(!p)return;let n=0;for(let i=0;i<es.length;i++)if(es[i]!=='?'&&p[i]===es[i])n++;P[t].tot+=n;P[t].gio++;if(ri===T.storico.length-1)P[t].last=n})});
+  return Object.entries(P).sort((a,b)=>b[1].tot-a[1].tot||a[0].localeCompare(b[0]))}
+ function drawT(msg){
+  const pr=allPron(),open=aperta();const cur=selT&&pr[selT]?pr[selT]:'';
+  const rows=A.gare.map((g,i)=>`<div class="pkrow"><div class="m">${g[0]} – ${g[1]}<small>Modello: 1 ${g[2]}% · X ${g[3]}% · 2 ${g[4]}%</small></div><div class="b">${['1','X','2'].map(v=>`<button class="pk${pick[i]===v?' on':''}" data-i="${i}" data-v="${v}" ${open&&selT?'':'disabled'}>${v}</button>`).join('')}</div></div>`).join('');
+  const bt=bets();const done=[...bt];const miss=teams.filter(t=>!bt.has(t));
+  const tab=done.length?`<div class="tw"><table><tr><th style="text-align:left">Squadra</th>${A.gare.map((g,i)=>`<th>${i+1}</th>`).join('')}</tr>${teams.filter(t=>bt.has(t)).map(t=>`<tr><td style="text-align:left">${t}</td>${pr[t]?[...pr[t]].map(c=>`<td><b>${c}</b></td>`).join(''):`<td colspan="${A.gare.length}"><i>puntata registrata · visibile dopo la chiusura</i></td>`}</tr>`).join('')}</table></div><div class="note">Gare: ${A.gare.map((g,i)=>`${i+1} ${g[0]}–${g[1]}`).join(' · ')}.${miss.length?` <b>Mancano (${miss.length}):</b> ${miss.join(', ')}.`:' Hanno puntato tutti.'}</div>`:`<p class="note">${remOk===null?'Caricamento…':remOk===false?'Non riesco a leggere le puntate in questo momento: riprova tra poco.':'Nessun pronostico ancora inserito.'}</p>`;
+  const cl=classTT();const hasHist=T.storico.length>0;
+  const clh=hasHist?`<div class="tw"><table><tr><th>#</th><th style="text-align:left">Squadra</th><th>Ultima</th><th>Totale</th></tr>${cl.map((r,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${r[0]}</td><td>${r[1].last===null?'–':r[1].last}</td><td><b>${r[1].tot}</b></td></tr>`).join('')}</table></div><div class="note">1 punto per ogni esito indovinato (1, X o 2) sulle partite del campionato FIPEP.</div>`:`<p class="note">La classifica parte dalla prossima giornata: dopo le partite della ${A.g}ª compare qui chi ha indovinato più esiti.</p>`;
+  T5.innerHTML=`<div class="lead"><div class="kick">Pagina 5 · Gioco della lega</div><h2>${T.titolo}: pronostica la ${A.g}ª giornata</h2><p>Scegli la tua squadra e indica 1 (vince la squadra di casa), X (pareggio) o 2 (vince l'ospite) per ogni partita. Si punta fino a <b>${A.chiusuraTxt}</b>${open?'':' — <b>le puntate sono chiuse</b>'}. Le puntate sono salvate online e visibili a tutti solo dopo la chiusura. La prima volta scegli un PIN di 4 cifre: ti serve per modificare la puntata fino alla chiusura. Dopo la giornata trovi qui sotto la classifica di chi ha indovinato più esiti.</p></div>
+  <h2>Il tuo pronostico</h2><div class="box tt"><label><b>La tua squadra</b></label><select id="tsel"><option value="">Scegli la squadra…</option>${teams.map(t=>`<option ${t===selT?'selected':''}>${t}</option>`).join('')}</select>
+  ${rows}<label style="display:block;margin-top:10px"><b>PIN (4 cifre)</b></label><input id="tpin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" value="${pinv}" ${open&&selT?'':'disabled'} style="font:inherit;padding:8px;width:110px"><br><button class="btn r" id="tsave" style="margin-top:10px" ${open&&selT?'':'disabled'}>Salva il pronostico</button>${msg?`<div class="msg">${msg}</div>`:''}<div id="tcode"></div></div>
+  <h2>Pronostici inseriti</h2>${tab}
+  <h2>Classifica Totocalcio</h2>${clh}
+`;
+  document.getElementById('tsel').onchange=e=>{selT=e.target.value;const p=selT&&allPron()[selT];pick=p?[...p]:[];drawT()};
+  T5.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{pick[+b.dataset.i]=b.dataset.v;drawT()});
+  document.getElementById('tpin').oninput=e=>{pinv=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=pinv};
+  document.getElementById('tsave').onclick=()=>{if(!aperta())return drawT('Le puntate sono chiuse.');if(!selT)return drawT('Scegli la tua squadra.');if(pick.length<A.gare.length||[...Array(A.gare.length)].some((_,i)=>!pick[i]))return drawT('Manca almeno una partita: indica 1, X o 2 per tutte e '+A.gare.length+'.');
+   if(!/^\d{4}$/.test(pinv))return drawT('Inserisci un PIN di 4 cifre.');
+   const es=pick.join(''),sq=selT;document.getElementById('tsave').disabled=true;
+   rpc('salva_pronostico',{p_g:A.g,p_squadra:sq,p_esiti:es,p_pin:pinv}).then(r=>{
+    if(r==='ok'){const o=ldT();o['g'+A.g]=o['g'+A.g]||{};o['g'+A.g][sq]=es;svT(o);rpc('leggi_pronostici',{p_g:A.g}).then(rows=>{REM={};rows.forEach(x=>{REM[x.squadra]=x.esiti});remOk=true;drawT('Pronostico salvato per <b>'+sq+'</b>. Puoi cambiarlo fino alla chiusura con lo stesso PIN.')}).catch(()=>drawT('Pronostico salvato per <b>'+sq+'</b>.'))}
+    else drawT({chiuso:'Le puntate sono chiuse.',pin_errato:'PIN errato: usa quello scelto la prima volta per questa squadra.',giornata_non_aperta:'Questa giornata non è ancora aperta alle puntate.',dati_non_validi:'Dati non validi: controlla il PIN (4 cifre) e le partite.'}[r]||'Errore nel salvataggio.')
+   }).catch(()=>drawT('Connessione non riuscita: il pronostico NON è stato salvato. Riprova.'))};
+ }
+ drawT();loadRem();T.storico.forEach(r=>{if(!r.pron||!Object.keys(r.pron).length)rpc('leggi_pronostici',{p_g:r.g}).then(rows=>{r.pron={};rows.forEach(x=>{if(x.esiti)r.pron[x.squadra]=x.esiti});drawT()}).catch(()=>{})});
+ const L=LIB.p.map(x=>({n:x[0],r:x[1],t:x[2],k:x[3],mv:x[4],fm:x[5],p:x[6]}));
+ const P6=document.getElementById('p6');const RN={P:'Portieri',D:'Difensori',C:'Centrocampisti',A:'Attaccanti'};
+ const cnt6=Object.keys(RN).map(k=>RN[k]+' '+L.filter(x=>x.r===k).length).join(' · ');
+ const top6=[...L].filter(x=>x.p>=4&&x.fm!==null).sort((a,b)=>b.fm-a.fm||b.p-a.p).slice(0,10);
+ const sts6=[...new Set(L.map(x=>x.t))].sort((a,b)=>a.localeCompare(b));
+ const S6={r:'',q:'',t:'',o:'k',e:false};
+ const v6=x=>x===null?'–':f(x);
+ const tab6=()=>{const a=L.filter(x=>(!S6.r||x.r===S6.r)&&(!S6.t||x.t===S6.t)&&(!S6.q||x.n.toLowerCase().includes(S6.q))&&(!S6.e||x.p>0));
+  const key={k:(x,y)=>y.k-x.k||x.n.localeCompare(y.n),fm:(x,y)=>(y.fm===null?-1:y.fm)-(x.fm===null?-1:x.fm)||x.n.localeCompare(y.n),mv:(x,y)=>(y.mv===null?-1:y.mv)-(x.mv===null?-1:x.mv)||x.n.localeCompare(y.n),p:(x,y)=>y.p-x.p||x.n.localeCompare(y.n),n:(x,y)=>x.n.localeCompare(y.n)};
+  a.sort(key[S6.o]);
+  return `<p class="note">${a.length} giocatori${a.length===L.length?'':' (filtrati)'}</p><div class="tw"><table class="hm"><tr><th style="text-align:left">Giocatore</th><th>R</th><th style="text-align:left">Squadra</th><th>Kap</th><th>MV</th><th>FM</th><th>Pres</th></tr>${a.map(x=>`<tr><td style="text-align:left">${x.n}</td><td data-l="Ruolo">${x.r}</td><td data-l="Squadra" style="text-align:left">${x.t}</td><td data-l="Kapitals">${x.k}</td><td data-l="Media voto">${v6(x.mv)}</td><td data-l="Fantamedia">${v6(x.fm)}</td><td data-l="Presenze">${x.p||'–'}</td></tr>`).join('')}</table></div>`};
+ P6.innerHTML=`<div class="lead"><div class="kick">Pagina 6 · Mercato</div><h2>Gli svincolati della lega F.I.P.E.P.</h2><p>${L.length} calciatori ancora liberi (${cnt6}). Elenco letto dalla «lista liberi» del sito il ${LIB.agg}: si aggiorna a ogni nuova edizione della gazzetta, quindi i giocatori presi nel frattempo possono non essere più liberi.</p></div>
+  <h2>I migliori per fantamedia</h2><div class="tw"><table class="hm"><tr><th>#</th><th style="text-align:left">Giocatore</th><th>R</th><th style="text-align:left">Squadra</th><th>Kap</th><th>MV</th><th>FM</th><th>Pres</th></tr>${top6.map((x,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${x.n}</td><td data-l="Ruolo">${x.r}</td><td data-l="Squadra" style="text-align:left">${x.t}</td><td data-l="Kapitals">${x.k}</td><td data-l="Media voto">${v6(x.mv)}</td><td data-l="Fantamedia">${v6(x.fm)}</td><td data-l="Presenze">${x.p}</td></tr>`).join('')}</table></div><div class="note">Solo giocatori con almeno 4 presenze con voto. Kap = prezzo in Kapitals indicato dal sito; MV = media voto; FM = fantamedia stagionale.</div>
+  <h2>Tutti gli svincolati</h2><div class="box tt"><div class="htab" id="m6r">${[['','Tutti'],['P','P'],['D','D'],['C','C'],['A','A']].map(r=>`<button data-r="${r[0]}" class="${r[0]===S6.r?'on':''}">${r[1]}</button>`).join('')}</div>
+   <input id="m6q" type="search" placeholder="Cerca per cognome…" style="font:inherit;padding:8px;width:100%;margin:8px 0">
+   <select id="m6t" style="font:inherit;padding:8px;width:100%;margin-bottom:8px"><option value="">Tutte le squadre di Serie A</option>${sts6.map(t=>`<option>${t}</option>`).join('')}</select>
+   <select id="m6o" style="font:inherit;padding:8px;width:100%"><option value="k">Ordina per prezzo (Kap)</option><option value="fm">Ordina per fantamedia</option><option value="mv">Ordina per media voto</option><option value="p">Ordina per presenze</option><option value="n">Ordina per nome</option></select>
+   <label style="display:block;margin-top:8px"><input id="m6e" type="checkbox"> Solo con almeno una presenza</label></div>
+  <div id="m6t6">${tab6()}</div>`;
+ const up6=()=>{document.getElementById('m6t6').innerHTML=tab6()};
+ document.querySelectorAll('#m6r button').forEach(b=>b.onclick=()=>{S6.r=b.dataset.r;document.querySelectorAll('#m6r button').forEach(x=>x.classList.toggle('on',x===b));up6()});
+ document.getElementById('m6q').oninput=e=>{S6.q=e.target.value.trim().toLowerCase();up6()};
+ document.getElementById('m6t').onchange=e=>{S6.t=e.target.value;up6()};
+ document.getElementById('m6o').onchange=e=>{S6.o=e.target.value;up6()};
+ document.getElementById('m6e').onchange=e=>{S6.e=e.target.checked;up6()};
+ const H=E.home;const gg=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'],mm=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+ const now=new Date();const doy=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/864e5);
+ const fr=H.fraseDelGiorno[doy%H.fraseDelGiorno.length],rc=H.racconti[doy%H.racconti.length];
+ const dt=d=>`${gg[d.getDay()]} ${d.getDate()} ${mm[d.getMonth()]} ${d.getFullYear()}, ore ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+ const lastC=E.coppe.map(c=>`<div class="box" style="margin-bottom:10px"><h3>${c.nome}</h3>${c.gare.map(g=>`<div class="mini"><span class="t">${g[0]}</span><span class="n">${g[2]}–${g[5]}</span><span class="t">${g[3]}</span></div>`).join('')}</div>`).join('');
+ document.getElementById('b4').innerHTML='<b>4</b> Prossima giornata '+(E.num+1)+'ª';
+ const sorted=[...E.classifica].sort((a,b)=>a[0]-b[0]);
+ document.getElementById('p0').innerHTML=`<div class="hero"><div class="k">Fantacalcio · stagione 2026-27</div><h2>Lega F.I.P.E.P.</h2><p>${E.classifica.length} squadre · 410 Kapitals di budget · rose da 25 calciatori</p></div>
+  <div class="clock"><span>Oggi: <b id="hclk">${dt(now)}</b></span><span>Dati aggiornati al: <b>${E.agg}</b></span></div>
+  <div class="h3c">
+   <div class="hb"><h3>La frase del giorno</h3><div class="quote"><q>${fr[0]}</q><div class="a">${fr[1]}</div><div class="f">${fr[2]}</div></div></div>
+   <div class="hb"><h3>Lega FIPEP · classifica</h3><div class="hs"><table class="hm"><tr><th>#</th><th style="text-align:left">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>Pt</th><th>FM</th></tr>${sorted.map(r=>`<tr><td>${r[0]}</td><td style="text-align:left">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[7]-r[8]>0?'+':''}${r[7]-r[8]}</td><td><b>${r[9]}</b></td><td>${f(r[10])}</td></tr>`).join('')}</table></div><p class="note">Dopo la ${E.num}ª giornata. G partite, V/N/P vinte/pari/perse, GF/GS gol fatti/subiti, DR differenza reti, Pt punti, FM fantamedia.</p>
+    <h3 style="margin-top:12px">Lega FIPEP · ${E.num+1}ª giornata in corso</h3>${E.prossima.r13.map(g=>`<div class="mini"><span class="t">${g[0]}</span><span class="n">vs</span><span class="t">${g[1]}</span></div>`).join('')}<p class="note">Punteggi live delle squadre non leggibili da questa pagina: compaiono nell'edizione successiva.</p></div>
+   <div class="hb"><h3>Serie A</h3><div class="htab"><button id="sa1" class="on">Live</button><button id="sa2">Classifica</button></div><div class="hs"><div id="sa">Caricamento…</div><div id="sac" hidden>Caricamento…</div></div><p class="note">Fonte: ESPN, aggiornamento ogni minuto.</p></div>
+  </div>
+  <div class="h2c">
+   <div class="hb"><h3>Ultime partite · Lega FIPEP (${E.num}ª)</h3>${E.partite.map(p=>`<div class="mini"><span class="t">${p.c}</span><span class="n">${p.gc}–${p.gt}</span><span class="t">${p.t}</span></div>`).join('')}</div>
+   <div class="hb"><h3>Ultime partite · Coppe</h3><div class="hs">${E.coppe.map(c=>`<div class="note" style="margin:6px 0 2px"><b>${c.nome}</b></div>${c.gare.map(g=>`<div class="mini"><span class="t">${g[0]}</span><span class="n">${g[2]}–${g[5]}</span><span class="t">${g[3]}</span></div>`).join('')}`).join('')}</div></div>
+  </div>
+  <h2>Il racconto del giorno</h2><div class="card"><h3>${rc.titolo}</h3><p>${rc.testo}</p><p class="note">${rc.fonte}</p></div>
+  <h2>Le squadre</h2><p class="note">Tocca una squadra per aprire la sua scheda.</p><div class="grid">${sorted.map(r=>`<button type="button" class="tm tmb" data-team="${r[2]}"><span class="p">${r[0]}</span><span class="nm">${r[2]}<small>${r[9]} punti · ${r[3]} partite</small></span></button>`).join('')}</div>
+  <div id="tmodal" hidden><div class="tbox" id="tbox"></div></div>
+  <h2>La storia della lega</h2>${H.storia&&H.storia.length?H.storia.map(x=>`<div class="card" style="margin-bottom:10px"><span class="tag">${x[0]}</span><p>${x[1]}</p></div>`).join(''):'<div class="empty">Qui arriverà la storia della lega: le prime edizioni, l\'albo d\'oro, i momenti da ricordare.</div>'}`;
+ document.getElementById('sa1').onclick=()=>{document.getElementById('sa').hidden=false;document.getElementById('sac').hidden=true;document.getElementById('sa1').classList.add('on');document.getElementById('sa2').classList.remove('on')};
+ document.getElementById('sa2').onclick=()=>{document.getElementById('sa').hidden=true;document.getElementById('sac').hidden=false;document.getElementById('sa2').classList.add('on');document.getElementById('sa1').classList.remove('on')};
+ const saStand=()=>{const el=document.getElementById('sac');if(!el)return;fetch('https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings').then(r=>r.json()).then(j=>{const en=j.children[0].standings.entries;const v=(e,n)=>{const x=e.stats.find(y=>y.name===n);return x?x.displayValue:'–'};
+   const rows=en.map(e=>({r:+v(e,'rank'),t:e.team.displayName,g:v(e,'gamesPlayed'),p:v(e,'points')})).sort((x,y)=>x.r-y.r);
+   el.innerHTML='<table class="hm"><tr><th>#</th><th style="text-align:left">Squadra</th><th>G</th><th>Pt</th></tr>'+rows.map(x=>`<tr><td>${x.r}</td><td style="text-align:left">${x.t}</td><td>${x.g}</td><td><b>${x.p}</b></td></tr>`).join('')+'</table>'}).catch(()=>{el.textContent='Classifica Serie A non disponibile in questo momento.'})};
+ saStand();
+
+ const RUO={P:'Portieri',D:'Difensori',C:'Centrocampisti',A:'Attaccanti'};
+ const nm=x=>x.replace(/ -$/,'').split(' ').map((w,i)=>i===0?w:w.charAt(0)+w.slice(1).toLowerCase()).join(' ');
+ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const scheda=t=>{const d=SQ[t],r=E.classifica.find(x=>x[2]===t);if(!d)return'';const P=d.p.map(x=>({n:nm(x[0]),r:x[1],pos:x[2],sa:x[3],e:x[4],k:x[5],mv:x[6],fm:x[7],pr:x[8]}));
+  const em=(P.reduce((a,x)=>a+x.e,0)/P.length);const top=[...P].sort((a,b)=>b.k-a.k)[0];const bf=[...P].filter(x=>(x.pr||0)>=4).sort((a,b)=>b.fm-a.fm)[0];const gio=[...P].sort((a,b)=>a.e-b.e)[0],vec=[...P].sort((a,b)=>b.e-a.e)[0];
+  const cr=d.cr.split('/');const fmt=v=>f(v);
+  const ult=E.partite.filter(p=>p.c===t||p.t===t).map(p=>p.c===t?`${E.num}ª: ${p.c} ${p.gc}–${p.gt} ${p.t}`:`${E.num}ª: ${p.c} ${p.gc}–${p.gt} ${p.t}`);
+  const cup=E.coppe.flatMap(c=>c.gare.filter(g=>g[0]===t||g[3]===t).map(g=>`${c.nome}: ${g[0]} ${g[2]}–${g[5]} ${g[3]}`));
+  const nx=(E.prossima.r13||[]).find(g=>g[0]===t||g[1]===t);
+  const tb=Object.keys(RUO).map(k=>{const L=P.filter(x=>x.r===k).sort((a,b)=>b.k-a.k);return `<h4>${RUO[k]} (${L.length})</h4><div class="tw"><table class="hm"><tr><th style="text-align:left">Giocatore</th><th>Pos</th><th style="text-align:left">Serie A</th><th>Età</th><th>Kap</th><th>MV</th><th>FM</th><th>Pres</th></tr>${L.map(x=>`<tr><td style="text-align:left">${esc(x.n)}</td><td>${x.pos}</td><td style="text-align:left">${x.sa}</td><td>${x.e}</td><td>${x.k}</td><td>${x.pr?fmt(x.mv):'–'}</td><td>${x.pr?fmt(x.fm):'–'}</td><td>${x.pr||'–'}</td></tr>`).join('')}</table></div>`}).join('');
+  return `<button type="button" class="tx" id="tclose" aria-label="Chiudi">✕ Chiudi</button><h3 style="font-size:20px;margin:0">${t}</h3><div class="note" style="margin:2px 0 8px">Presidente: <b>${d.pres}</b> · Lega F.I.P.E.P.</div>
+  <div class="tkpi"><div><b>${r?r[0]+'°':'–'}</b><span>posizione</span></div><div><b>${r?r[9]:'–'}</b><span>punti</span></div><div><b>${r?r[4]+'-'+r[5]+'-'+r[6]:'–'}</b><span>V-N-P</span></div><div><b>${r?r[7]+':'+r[8]:'–'}</b><span>gol F:S</span></div><div><b>${r?fmt(r[10]):'–'}</b><span>FM medio</span></div><div><b>${d.val}</b><span>valore rosa</span></div><div><b>${cr[0]}</b><span>crediti residui</span></div><div><b>${em.toFixed(1).replace('.',',')}</b><span>età media</span></div></div>
+  <p class="note" style="margin:8px 0">Il giocatore più pagato è <b>${esc(top.n)}</b> (${top.k} Kapitals). ${bf?`Miglior FM stagionale (almeno 4 presenze): <b>${esc(bf.n)}</b> (${fmt(bf.fm)}).`:''} Più giovane: ${esc(gio.n)} (${gio.e}); più anziano: ${esc(vec.n)} (${vec.e}).</p>
+  ${ult.length||cup.length||nx?`<h4>Partite</h4>${ult.concat(cup).map(x=>`<div class="note" style="margin:0">${esc(x)}</div>`).join('')}${nx?`<div class="note" style="margin:0"><b>${E.num+1}ª:</b> ${nx[0]} vs ${nx[1]}</div>`:''}`:''}
+  ${tb}<p class="note">Kap = Kapitals pagati · MV/FM = media voto / fantamedia stagionale · Pres = presenze. Dati dal sito al ${E.agg}.</p>`};
+ const tm=document.getElementById('tmodal'),tbx=document.getElementById('tbox');
+ const closeT=()=>{tm.hidden=true;document.body.style.overflow=''};
+ document.querySelectorAll('#p0 .tmb').forEach(b=>b.onclick=()=>{tbx.innerHTML=scheda(b.dataset.team);tm.hidden=false;document.body.style.overflow='hidden';tbx.scrollTop=0;document.getElementById('tclose').onclick=closeT});
+ tm.onclick=e=>{if(e.target===tm)closeT()};
+ const saLoad=()=>{const el=document.getElementById('sa');if(!el)return;fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard').then(r=>r.json()).then(j=>{const ev=(j.events||[]).map(e=>{const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away'),st=e.status.type;return{h:h.team.displayName,a:a.team.displayName,hs:h.score,as:a.score,state:st.state,det:st.shortDetail||st.detail,d:new Date(e.date)}}).sort((x,y)=>(x.state==='in'?0:1)-(y.state==='in'?0:1)||x.d-y.d);
+   el.innerHTML=ev.length?ev.map(e=>`<div class="mini"><span class="t">${e.h}</span><span class="n">${e.state==='pre'?'–':e.hs+'–'+e.as}</span><span class="t">${e.a}</span></div><div class="note" style="margin:0 0 6px">${e.state==='in'?'🔴 In corso · ':e.state==='post'?'Finita · ':'Programmata · '}${e.det}</div>`).join(''):'Nessuna partita di Serie A in programma in questo momento.'}).catch(()=>{el.textContent='Risultati live non disponibili in questo momento.'})};
+ saLoad();setInterval(saLoad,60000);
+ setInterval(()=>{const c=document.getElementById('hclk');if(c)c.textContent=dt(new Date())},30000);
+ document.getElementById('foot').textContent=E.fonte;
+}
+let cur=0;
+function show(p){cur=p;for(const k of [0,1,2,3,4,5,6]){document.getElementById('p'+k).classList.toggle('on',p===k);document.getElementById('b'+k).classList.toggle('on',p===k)}scrollTo(0,0);try{history.replaceState(null,'','#p'+p)}catch(e){location.hash='p'+p}}
+document.getElementById('b0').onclick=()=>show(0);document.getElementById('b1').onclick=()=>show(1);document.getElementById('b2').onclick=()=>show(2);document.getElementById('b3').onclick=()=>show(3);document.getElementById('b4').onclick=()=>show(4);document.getElementById('b5').onclick=()=>show(5);document.getElementById('b6').onclick=()=>show(6);
+const sel=document.getElementById('ed');
+if(EDIZIONI.length>1){sel.hidden=false;sel.innerHTML=EDIZIONI.map((e,i)=>`<option value="${i}">${e.titolo}</option>`).join('');sel.onchange=()=>render(EDIZIONI[sel.value])}
+render(EDIZIONI[0]);
+if(location.hash==='#p1')show(1);else if(location.hash==='#p2')show(2);else if(location.hash==='#p3')show(3);else if(location.hash==='#p4')show(4);else if(location.hash==='#p5')show(5);else if(location.hash==='#p6')show(6);
+let sx=0;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>90)show(Math.max(0,Math.min(6,cur+(d<0?1:-1))))},{passive:true});
+</script>
+</body>
+</html>
