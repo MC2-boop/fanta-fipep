@@ -510,6 +510,7 @@ function render(E){
  const aperta=()=>new Date()<new Date(A.chiusura);
  const SB={u:'https://txmmrnepewgatrmdsips.supabase.co',k:'sb_publishable_J1FnBc4ydBaX5CU_ZJ_1pg_KmRW3zXe'};
  let REM={},remOk=null,pinv='';
+ const ensure=()=>aperta()?rpc('apri_giornata',{p_g:A.g,p_chiusura:A.chiusura}).catch(()=>{}):Promise.resolve();
  const rpc=(fn,body)=>fetch(SB.u+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.k,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
  const loadRem=()=>rpc('leggi_pronostici',{p_g:A.g}).then(rows=>{REM={};rows.forEach(r=>{REM[r.squadra]=r.esiti});remOk=true;drawT()}).catch(()=>{remOk=false;drawT()});
  const allPron=()=>{const l=ldT()['g'+A.g]||{};const rem=Object.fromEntries(Object.entries(REM).filter(x=>x[1]));return Object.assign({},A.pron||{},rem,l)};
@@ -537,12 +538,12 @@ function render(E){
   document.getElementById('tsave').onclick=()=>{if(!aperta())return drawT('Le puntate sono chiuse.');if(!selT)return drawT('Scegli la tua squadra.');if(pick.length<A.gare.length||[...Array(A.gare.length)].some((_,i)=>!pick[i]))return drawT('Manca almeno una partita: indica 1, X o 2 per tutte e '+A.gare.length+'.');
    if(!/^\d{4}$/.test(pinv))return drawT('Inserisci un PIN di 4 cifre.');
    const es=pick.join(''),sq=selT;document.getElementById('tsave').disabled=true;
-   rpc('salva_pronostico',{p_g:A.g,p_squadra:sq,p_esiti:es,p_pin:pinv}).then(r=>{
+   ensure().then(()=>rpc('salva_pronostico',{p_g:A.g,p_squadra:sq,p_esiti:es,p_pin:pinv})).then(r=>{
     if(r==='ok'){const o=ldT();o['g'+A.g]=o['g'+A.g]||{};o['g'+A.g][sq]=es;svT(o);rpc('leggi_pronostici',{p_g:A.g}).then(rows=>{REM={};rows.forEach(x=>{REM[x.squadra]=x.esiti});remOk=true;drawT('Pronostico salvato per <b>'+sq+'</b>. Puoi cambiarlo fino alla chiusura con lo stesso PIN.')}).catch(()=>drawT('Pronostico salvato per <b>'+sq+'</b>.'))}
     else drawT({chiuso:'Le puntate sono chiuse.',pin_errato:'PIN errato: usa quello scelto la prima volta per questa squadra.',giornata_non_aperta:'Questa giornata non è ancora aperta alle puntate.',dati_non_validi:'Dati non validi: controlla il PIN (4 cifre) e le partite.'}[r]||'Errore nel salvataggio.')
    }).catch(()=>drawT('Connessione non riuscita: il pronostico NON è stato salvato. Riprova.'))};
  }
- drawT();loadRem();T.storico.forEach(r=>{if(!r.pron||!Object.keys(r.pron).length)rpc('leggi_pronostici',{p_g:r.g}).then(rows=>{r.pron={};rows.forEach(x=>{if(x.esiti)r.pron[x.squadra]=x.esiti});drawT()}).catch(()=>{})});
+ drawT();ensure().then(loadRem);T.storico.forEach(r=>{if(!r.pron||!Object.keys(r.pron).length)rpc('leggi_pronostici',{p_g:r.g}).then(rows=>{r.pron={};rows.forEach(x=>{if(x.esiti)r.pron[x.squadra]=x.esiti});drawT()}).catch(()=>{})});
  const L=LIB.p.map(x=>({n:x[0],r:x[1],t:x[2],k:x[3],mv:x[4],fm:x[5],p:x[6]}));
  const P6=document.getElementById('p6');const RN={P:'Portieri',D:'Difensori',C:'Centrocampisti',A:'Attaccanti'};
  const cnt6=Object.keys(RN).map(k=>RN[k]+' '+L.filter(x=>x.r===k).length).join(' · ');
