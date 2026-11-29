@@ -642,7 +642,7 @@ const logo=(t,h)=>{const d=TIDS[t];return d?`<img src="https://legafipep.weebly.
   <h2>Il racconto del giorno</h2><div class="card"><h3>${rc.titolo}</h3><p>${rc.testo}</p><p class="note">${rc.fonte}</p></div>
   <h2>Le squadre</h2><p class="note">Tocca una squadra per aprire la sua scheda.</p><div class="grid">${sorted.map(r=>`<button type="button" class="tm tmb" data-team="${r[2]}"><span class="p">${r[0]}</span>${logo(r[2],34)}<span class="nm">${r[2]}<small>${r[9]} punti · ${r[3]} partite</small></span></button>`).join('')}</div>
   <div id="tmodal" hidden><div class="tbox" id="tbox"></div></div>
-  <h2>La storia della lega</h2>${H.storia&&H.storia.length?H.storia.map(x=>`<div class="card" style="margin-bottom:10px"><span class="tag">${x[0]}</span><p>${x[1]}</p></div>`).join(''):'<div class="empty">Qui arriverà la storia della lega: le prime edizioni, l\'albo d\'oro, i momenti da ricordare.</div>'}`;
+  `;
  document.getElementById('sa1').onclick=()=>{document.getElementById('sa').hidden=false;document.getElementById('sac').hidden=true;document.getElementById('sa1').classList.add('on');document.getElementById('sa2').classList.remove('on')};
  document.getElementById('sa2').onclick=()=>{document.getElementById('sa').hidden=true;document.getElementById('sac').hidden=false;document.getElementById('sa2').classList.add('on');document.getElementById('sa1').classList.remove('on')};
  const saStand=()=>{const el=document.getElementById('sac');if(!el)return;fetch('https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings').then(r=>r.json()).then(j=>{const en=j.children[0].standings.entries;const v=(e,n)=>{const x=e.stats.find(y=>y.name===n);return x?x.displayValue:'–'};
