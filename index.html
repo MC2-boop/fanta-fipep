@@ -136,7 +136,7 @@ details.adm summary{cursor:pointer;font-weight:700}
 nav{overflow-x:auto}
 nav button{white-space:nowrap}
 @page{size:A4;margin:10mm}
-@media print{nav,.tools{display:none}.card,.box,tr{break-inside:avoid}.page{display:none!important}.page.on{display:block!important;page-break-after:always}body.printgz .page{display:none!important}body.printgz #p1,body.printgz #p2,body.printgz #p3,body.printgz #p4{display:block!important;page-break-after:always}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{nav,.tools,#shp{display:none!important}.card,.box,tr{break-inside:avoid}.page{display:none!important}.page.on{display:block!important;page-break-after:always}body.printgz .page{display:none!important}body.printgz #p1,body.printgz #p2,body.printgz #p3,body.printgz #p4{display:block!important;page-break-after:always}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .h3c{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:12px;margin:12px 0;align-items:start}.h2c{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:12px 0;align-items:stretch}
 .hb{background:var(--card,#fff);border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:10px 12px;font-size:13px}.hb h3{font-size:14px;margin:0 0 6px}.hb .quote{margin:0;padding:8px}.hb .quote q{font-size:15px}
 .hs{max-height:340px;overflow:auto}.hb .mini{padding:4px 0;font-size:12.5px}.hs p{margin:6px 0}table.hm{width:100%;border-collapse:collapse;font-size:12px}table.hm th,table.hm td{padding:3px 4px;text-align:center;border-bottom:1px solid rgba(0,0,0,.08)}
@@ -440,7 +440,7 @@ const SQ={"Athlético Bamba":{"cr":"1/423","val":"422","p":[["ROMANO Alessandro"
 function render(E){
  document.getElementById('sub').textContent=`${E.titolo} · ${E.date} · aggiornata al ${E.agg}`;
  const a=E.apertura;
- let p1=`<div class="tools"><button id="pdfbtn" type="button">⬇ Salva in PDF</button><span id="pdfmsg">Si apre la stampa: scegli «Salva come PDF». Vengono incluse tutte le sezioni della Fanta Gazzetta: Campionato, Coppe, Il Cinico e Prossima giornata.</span></div><div class="lead"><div class="kick">${a.kick}</div><h2>${a.titolo}</h2>${a.testo.map(t=>`<p>${t}</p>`).join('')}</div>`;
+ let p1=`<div class="tools"><button id="pdfbtn" type="button">⬇ Salva in PDF</button><button id="shbtn" type="button">🔗 Condividi</button><span id="shp" hidden style="display:none;gap:6px;flex-wrap:wrap;width:100%;margin:6px 0"></span><span id="pdfmsg">Si apre la stampa: scegli «Salva come PDF». Vengono incluse tutte le sezioni della Fanta Gazzetta: Campionato, Coppe, Il Cinico e Prossima giornata.</span></div><div class="lead"><div class="kick">${a.kick}</div><h2>${a.titolo}</h2>${a.testo.map(t=>`<p>${t}</p>`).join('')}</div>`;
  p1+=`<h2>Le partite</h2><div class="grid">`+E.partite.map(m=>`<div class="card"><div class="when">${E.titolo} · campionato</div>
   <div class="sc"><span class="t">${m.c}</span><span class="n">${m.gc}–${m.gt}</span><span class="t">${m.t}</span></div>
   <div class="fm"><span>${f(m.fc,1)} · ${m.mc}</span><span>${f(m.ft,1)} · ${m.mt}</span></div>
@@ -452,6 +452,12 @@ function render(E){
   `<div class="note">FM = fantamedia media a partita. Mov. = posizioni rispetto alla giornata precedente. Fortuna = punti reali meno punti attesi.</div>`+E.classCommento.map(t=>`<p>${t}</p>`).join('');
  {const L=[...E.classifica].sort((x,y)=>y[0]-x[0])[0];p1+=`<h2>🥄 Premio Cucchiaio di legno</h2><div class="card" style="border-left:6px solid var(--gold)"><span class="tag">Assegnato a ${L[2]}</span><p style="margin-top:6px">Ultimo in classifica con ${L[9]} punti in ${L[3]} giornate (${L[7]} gol fatti, ${L[8]} subiti). Il premio è in autentico legno di faggio, rifinito a mano, e va maneggiato con cura: non si rompe, non si perde e, soprattutto, non si restituisce. La giuria ricorda che il fondo della classifica è comunque un posto in prima fila per ammirare la lotta di chi sta davanti.</p></div>`}
  document.getElementById('p1').innerHTML=p1;
+ document.getElementById('shbtn').onclick=async()=>{const u='https://www.fantafipep.it/#p'+(cur||1),t='La Fanta Gazzetta FIPEP · Lega F.I.P.E.P.',e=encodeURIComponent,box=document.getElementById('shp');
+  if(navigator.share){try{await navigator.share({title:t,text:t,url:u});return}catch(x){if(x&&x.name==='AbortError')return}}
+  const L=[['WhatsApp','https://wa.me/?text='+e(t+' '+u)],['X','https://twitter.com/intent/tweet?text='+e(t)+'&url='+e(u)],['Telegram','https://t.me/share/url?url='+e(u)+'&text='+e(t)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(u)],['Email','mailto:?subject='+e(t)+'&body='+e(t+'\n'+u)]];
+  box.innerHTML=L.map(x=>`<a class="shl" href="${x[1]}" target="_blank" rel="noopener" style="padding:6px 10px;border:1px solid currentColor;border-radius:6px;text-decoration:none;color:inherit;font-size:.85rem">${x[0]}</a>`).join('')+`<button type="button" id="shcp" style="padding:6px 10px">Copia link (per Instagram)</button>`;
+  box.style.display=box.style.display==='flex'?'none':'flex';box.hidden=false;
+  document.getElementById('shcp').onclick=async()=>{try{await navigator.clipboard.writeText(u);document.getElementById('shcp').textContent='Link copiato ✓'}catch(x){prompt('Copia il link:',u)}}};
  document.getElementById('pdfbtn').onclick=()=>{const m=document.getElementById('pdfmsg');try{PRT=true;window.print();PRT=false;m.textContent='Se non si apre nulla, apri la gazzetta in una scheda del browser e riprova (nell\'anteprima di Claude la stampa è bloccata).'}catch(e){m.textContent='Stampa non disponibile qui: apri la gazzetta in una scheda del browser e riprova.'}};
 
  let p2=`<h2>Pagelle degli allenatori</h2><div class="tw"><table><tr><th>#</th><th>Squadra</th><th>Schierata</th><th>Ideale</th><th>Persi</th><th>Resa</th></tr>`+
