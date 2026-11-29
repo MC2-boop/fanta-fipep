@@ -155,6 +155,7 @@ nav button{white-space:nowrap}
 @media(max-width:640px){#wx{order:3;flex-basis:100%;text-align:left}}body.gz{--paper:#fbd3da;--card:#fff1f3;--line:#e9aab7;--muted:#6f5560}body.gz .mast{background:#f4a3b3;color:var(--ink)}body.gz .mast p{opacity:.8}body.gz #nav2{background:#8c3a50}body.gz #nav2 button.on{background:#f4a3b3;border-color:#f4a3b3;color:var(--ink)}
 .cgr{display:grid;grid-template-columns:1fr 20px 32px 24px;gap:4px;padding:1px 0;border-bottom:1px solid var(--line);font-size:.82rem;line-height:1.25}.cgr span:nth-child(n+2),.cgr b:last-child{text-align:right}.cgh{font-size:.72rem;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;margin-top:3px}.cgh b{text-transform:none;font-size:.8rem;letter-spacing:0}
 .cpg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:1100px){.cpg{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
+.cpm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:.78rem;white-space:nowrap}.cpm span{overflow:hidden;text-overflow:ellipsis}.cpm b{font-family:'Playfair Display',serif}
 </style>
 </head>
 <body>
@@ -599,7 +600,7 @@ function render(E){
   </div>
   <div class="h2c">
    <div class="hb"><h3>Ultime partite · Lega FIPEP (${E.num}ª)</h3>${E.partite.map(p=>`<div class="mini"><span class="t">${p.c}</span><span class="n">${p.gc}–${p.gt}</span><span class="t">${p.t}</span></div>`).join('')}</div>
-   <div class="hb"><h3>Coppa FIPEP · ultime partite e classifiche gironi</h3><div class="cpg">${E.coppe.map(c=>`<div><div class="note" style="margin:0 0 2px"><b>${c.nome.replace('Coppa FIPEP · ','')}</b></div>${c.gare.map(g=>`<div class="mini"><span class="t">${g[0]}</span><span class="n">${g[2]}–${g[5]}</span><span class="t">${g[3]}</span></div>`).join('')}<div class="cgr cgh"><span>Classifica</span><span>G</span><span>DR</span><span>Pt</span></div>${(c.tab||[]).map(r=>`<div class="cgr"><span>${r[0]}</span><span>${r[1]}</span><span>${r[5]-r[6]>0?'+':''}${r[5]-r[6]}</span><b>${r[7]}</b></div>`).join('')}</div>`).join('')}</div></div>
+   <div class="hb"><h3>Coppa FIPEP · ultime partite e classifiche gironi</h3><div class="cpg">${E.coppe.map(c=>`<div><div class="note" style="margin:0 0 2px"><b>${c.nome.replace('Coppa FIPEP · ','')}</b></div>${c.gare.map(g=>`<div class="cpm"><span>${g[0]}</span><b>${g[2]}–${g[5]}</b><span style="text-align:right">${g[3]}</span></div>`).join('')}<div class="cgr cgh"><span>Classifica</span><span>G</span><span>DR</span><span>Pt</span></div>${(c.tab||[]).map(r=>`<div class="cgr"><span>${r[0]}</span><span>${r[1]}</span><span>${r[5]-r[6]>0?'+':''}${r[5]-r[6]}</span><b>${r[7]}</b></div>`).join('')}</div>`).join('')}</div></div>
   </div>
   <h2>Il racconto del giorno</h2><div class="card"><h3>${rc.titolo}</h3><p>${rc.testo}</p><p class="note">${rc.fonte}</p></div>
   <h2>Le squadre</h2><p class="note">Tocca una squadra per aprire la sua scheda.</p><div class="grid">${sorted.map(r=>`<button type="button" class="tm tmb" data-team="${r[2]}"><span class="p">${r[0]}</span><span class="nm">${r[2]}<small>${r[9]} punti · ${r[3]} partite</small></span></button>`).join('')}</div>
