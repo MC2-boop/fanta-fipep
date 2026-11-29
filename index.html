@@ -117,10 +117,10 @@ nav button b{display:none}
 .ok{color:var(--good);font-weight:700}.ko{color:var(--bad)}
 details.adm{margin-top:14px;border:1px solid var(--line);background:var(--card);padding:8px 12px}
 details.adm summary{cursor:pointer;font-weight:700}
-.hero{background:var(--red);color:#fff;border-bottom:5px solid var(--ink);padding:22px 16px;text-align:center}
-.hero .k{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.hero h2{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(2rem,9vw,3.4rem);border:0;margin:6px 0;padding:0;color:#fff;line-height:1.05}
-.hero p{margin:4px 0 0;font-size:1rem;opacity:.95}
+.hero{background:var(--red);color:#fff;border-bottom:4px solid var(--ink);padding:10px 16px 9px;text-align:center}
+.hero .k{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.hero h2{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(1.7rem,7vw,2.3rem);border:0;margin:0 0 2px;padding:0;color:#fff;line-height:1.05}
+.hero p{margin:2px 0 0;font-size:.9rem;opacity:.95}
 .clock{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:10px 14px;font-size:.95rem}
 .clock b{color:var(--gold)}
 .mini{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.95rem}
@@ -610,7 +610,7 @@ function render(E){
  const lastC=E.coppe.map(c=>`<div class="box" style="margin-bottom:10px"><h3>${c.nome}</h3>${c.gare.map(g=>`<div class="mini"><span class="t">${g[0]}</span><span class="n">${g[2]}–${g[5]}</span><span class="t">${g[3]}</span></div>`).join('')}</div>`).join('');
  setTimeout(spEv,0);document.getElementById('b4').innerHTML='Prossima giornata '+(E.num+1)+'ª';
  const sorted=[...E.classifica].sort((a,b)=>a[0]-b[0]);
- document.getElementById('p0').innerHTML=`<div class="hero"><div class="k">Fantacalcio · stagione 2026-27</div><h2>Lega F.I.P.E.P.</h2><p>${E.classifica.length} squadre · 410 Kapitals di budget · rose da 25 calciatori</p></div>
+ document.getElementById('p0').innerHTML=`<div class="hero"><h2>Lega F.I.P.E.P.</h2><div class="k">Stagione 2026-27</div><p>${E.classifica.length} squadre · rose da 25 calciatori</p></div>
   <div class="clock"><span>Oggi: <b id="hclk">${dt(now)}</b></span><span id="wx" style="font-size:.88rem"></span><span>Dati aggiornati al: <b>${E.agg}</b></span></div>
   <div class="hw"><div class="hwc hot"><div class="k">⏱ Consegna formazioni · ${E.toto.aperta.g}ª</div><div class="v cd" data-ts="${E.consegna||E.toto.aperta.chiusura}">–</div></div><div class="hwc"><div class="k">⏱ Chiusura Toto · ${E.toto.aperta.g}ª</div><div class="v cd" data-ts="${E.toto.aperta.chiusura}">–</div></div>${E.premi&&E.premi.top&&E.premi.top[0]?`<div class="hwc"><div class="k">🏆 Migliore della ${E.num}ª</div><div class="v">${E.premi.top[0][0]}</div><div class="s">${E.premi.top[0][1]} · ${String(E.premi.top[0][2]).replace('.',',')} · ${E.premi.top[0][3]}</div></div>`:''}${E.premi&&E.premi.flop&&E.premi.flop[0]?`<div class="hwc"><div class="k">🥴 Peggiore della ${E.num}ª</div><div class="v">${E.premi.flop[0][0]}</div><div class="s">${E.premi.flop[0][1]} · ${String(E.premi.flop[0][2]).replace('.',',')} · ${E.premi.flop[0][3]}</div></div>`:''}</div>
   <div id="homeBac"></div>
