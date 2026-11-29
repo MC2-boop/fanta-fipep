@@ -128,6 +128,7 @@ details.adm summary{cursor:pointer;font-weight:700}
 .tm{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);padding:9px 12px}
 .tm .p{font-family:'Playfair Display',serif;font-weight:900;font-size:1.3rem;color:var(--red);width:1.7em}
 .tm .nm{flex:1;font-weight:700}.tm small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.bac-t{display:inline-block;font:700 .72rem 'Source Sans 3',sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;color:#fff;background:var(--teal);margin-right:8px}.bac-t.avviso{background:#a3452f}.bac-t.info{background:var(--gold)}.bac-p{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--teal);padding:12px 14px;margin-bottom:10px}.bac-p.avviso{border-left-color:#a3452f}.bac-p.info{border-left-color:var(--gold)}.bac-p h3{margin:6px 0 4px;font-family:'Playfair Display',serif}.bac-p .m{font-size:.8rem;color:var(--muted)}.bac-p .tx{white-space:pre-wrap;margin-top:6px}.bac-f input,.bac-f select,.bac-f textarea{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 8px;border:1px solid var(--line);font:inherit;background:#fff}.bac-f textarea{min-height:110px}
 .quote{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);padding:16px 18px}
 .quote q{display:block;font-family:'Playfair Display',serif;font-style:italic;font-size:1.25rem;line-height:1.35;quotes:"«" "»"}
 .quote .a{margin-top:8px;font-weight:700}.quote .f{font-size:.8rem;color:var(--muted)}
@@ -152,7 +153,7 @@ nav button{white-space:nowrap}
 </head>
 <body>
 <div class="mast"><h1>La Fanta Gazzetta FIPEP</h1><p id="sub"></p></div>
-<nav><button id="b0" class="on">⌂ Home</button><button id="b1"><b>1</b> Campionato</button><button id="b2"><b>2</b> Coppe</button><button id="b3"><b>3</b> Cinico</button><button id="b4"><b>4</b> Prossima giornata 13ª</button><button id="b5"><b>5</b> Toto</button><button id="b6"><b>6</b> Mercato</button><select id="ed" hidden></select></nav>
+<nav><button id="b0" class="on">⌂ Home</button><button id="b1"><b>1</b> Campionato</button><button id="b2"><b>2</b> Coppe</button><button id="b3"><b>3</b> Cinico</button><button id="b4"><b>4</b> Prossima giornata 13ª</button><button id="b5"><b>5</b> Toto</button><button id="b6"><b>6</b> Mercato</button><button id="b7">📌 Bacheca</button><select id="ed" hidden></select></nav>
 <main>
 <section id="p0" class="page on"></section>
 <section id="p1" class="page"></section>
@@ -161,6 +162,7 @@ nav button{white-space:nowrap}
 <section id="p4" class="page"></section>
 <section id="p5" class="page"></section>
 <section id="p6" class="page"></section>
+<section id="p7" class="page"></section>
 </main>
 <footer id="foot"></footer>
 <script>
@@ -633,12 +635,32 @@ function render(E){
  document.getElementById('foot').textContent=E.fonte;
 }
 let cur=0;
-function show(p){cur=p;for(const k of [0,1,2,3,4,5,6]){document.getElementById('p'+k).classList.toggle('on',p===k);document.getElementById('b'+k).classList.toggle('on',p===k)}scrollTo(0,0);try{history.replaceState(null,'','#p'+p)}catch(e){location.hash='p'+p}}
-document.getElementById('b0').onclick=()=>show(0);document.getElementById('b1').onclick=()=>show(1);document.getElementById('b2').onclick=()=>show(2);document.getElementById('b3').onclick=()=>show(3);document.getElementById('b4').onclick=()=>show(4);document.getElementById('b5').onclick=()=>show(5);document.getElementById('b6').onclick=()=>show(6);
+
+const bRpc=(fn,body)=>fetch('https://txmmrnepewgatrmdsips.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:'sb_publishable_J1FnBc4ydBaX5CU_ZJ_1pg_KmRW3zXe','Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+/* ===== BACHECA (pagina 7): lettura pubblica, scrittura con utente+password (funzioni Supabase) ===== */
+const BAC={u:null,p:null,ed:null,rows:[]};
+const bEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bTipo={avviso:'Avviso',aggiornamento:'Aggiornamento',info:'Info'};
+function bacDraw(msg){const el=document.getElementById('p7');const lg=!!BAC.u;
+ const post=r=>`<div class="bac-p ${bEsc(r.tipo)}"><span class="bac-t ${bEsc(r.tipo)}">${bTipo[r.tipo]||bEsc(r.tipo)}</span>${r.fissato?'📌 ':''}<h3>${bEsc(r.titolo)}</h3><div class="m">${new Date(r.creato).toLocaleString('it-IT',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})} · ${bEsc(r.autore)}</div><div class="tx">${bEsc(r.testo)}</div>${lg?`<div><button class="btn" data-bm="${r.id}">Modifica</button><button class="btn r" data-bd="${r.id}">Elimina</button></div>`:''}</div>`;
+ const e=BAC.ed;const form=lg?`<div class="box bac-f" style="margin-bottom:12px"><h3>${e&&e.id?'Modifica messaggio':'Nuovo messaggio'}</h3><select id="bt"><option value="avviso">Avviso</option><option value="aggiornamento">Aggiornamento</option><option value="info">Info</option></select><input id="bti" maxlength="120" placeholder="Titolo"><textarea id="btx" maxlength="3000" placeholder="Testo"></textarea><label><input id="bf" type="checkbox" style="width:auto;margin-right:6px">📌 Fissa in alto</label><div><button class="btn g" id="bsv">${e&&e.id?'Salva modifiche':'Pubblica'}</button>${e?'<button class="btn" id="bca">Annulla</button>':''}<button class="btn r" id="bout">Esci (${bEsc(BAC.u)})</button></div></div>`:`<div class="box bac-f" style="margin-bottom:12px"><h3>Area riservata</h3><div class="note" style="margin-bottom:6px">Per pubblicare o modificare servono utente e password.</div><input id="bu" placeholder="Utente" autocomplete="username"><input id="bp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" id="bin">Accedi</button></div>`;
+ el.innerHTML=`<div class="hero"><div class="k">Fanta Gazzetta FIPEP</div><h2>Bacheca</h2><p>Avvisi, aggiornamenti e comunicazioni della lega</p></div>${msg?`<div class="note" style="margin:8px 0;color:#a3452f">${msg}</div>`:''}${form}<div id="bl">${BAC.rows===null?'<div class="note">Bacheca non ancora attiva: va eseguito lo script SQL su Supabase.</div>':BAC.rows.length?BAC.rows.map(post).join(''):'<div class="note">Nessun messaggio al momento.</div>'}</div>`;
+ if(lg&&e){document.getElementById('bt').value=e.tipo||'avviso';document.getElementById('bti').value=e.titolo||'';document.getElementById('btx').value=e.testo||'';document.getElementById('bf').checked=!!e.fissato}
+ const g=id=>document.getElementById(id);
+ if(g('bin'))g('bin').onclick=()=>{const u=g('bu').value.trim(),p=g('bp').value;if(!u||!p)return bacDraw('Inserisci utente e password.');bRpc('bacheca_login',{p_u:u,p_p:p}).then(ok=>{if(ok){BAC.u=u.toLowerCase();BAC.p=p;BAC.ed=null;bacDraw()}else bacDraw('Utente o password non corretti.')}).catch(()=>bacDraw('Accesso non disponibile: la bacheca non è ancora attiva.'))};
+ if(g('bp'))g('bp').onkeydown=ev=>{if(ev.key==='Enter')g('bin').click()};
+ if(g('bout'))g('bout').onclick=()=>{BAC.u=BAC.p=BAC.ed=null;bacDraw()};
+ if(g('bca'))g('bca').onclick=()=>{BAC.ed=null;bacDraw()};
+ if(g('bsv'))g('bsv').onclick=()=>{const ti=g('bti').value.trim(),tx=g('btx').value.trim();if(!ti||!tx)return bacDraw('Titolo e testo sono obbligatori.');bRpc('bacheca_scrivi',{p_u:BAC.u,p_p:BAC.p,p_id:BAC.ed&&BAC.ed.id||null,p_tipo:g('bt').value,p_titolo:ti,p_testo:tx,p_fissato:g('bf').checked}).then(r=>{if(r==='ok'){BAC.ed=null;bacLoad()}else{BAC.u=BAC.p=null;bacDraw('Sessione non valida: accedi di nuovo.')}}).catch(()=>bacDraw('Salvataggio non riuscito.'))};
+ el.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{BAC.ed=BAC.rows.find(r=>String(r.id)===b.dataset.bm);bacDraw();scrollTo(0,0)});
+ el.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{if(!confirm('Eliminare definitivamente questo messaggio?'))return;bRpc('bacheca_elimina',{p_u:BAC.u,p_p:BAC.p,p_id:Number(b.dataset.bd)}).then(r=>{if(r==='ok')bacLoad();else{BAC.u=BAC.p=null;bacDraw('Sessione non valida: accedi di nuovo.')}}).catch(()=>bacDraw('Eliminazione non riuscita.'))})}
+function bacLoad(){bRpc('bacheca_leggi',{}).then(r=>{BAC.rows=r;bacDraw()}).catch(()=>{BAC.rows=null;bacDraw()})}
+function show(p){cur=p;for(const k of [0,1,2,3,4,5,6,7]){document.getElementById('p'+k).classList.toggle('on',p===k);document.getElementById('b'+k).classList.toggle('on',p===k)}scrollTo(0,0);try{history.replaceState(null,'','#p'+p)}catch(e){location.hash='p'+p}}
+document.getElementById('b0').onclick=()=>show(0);document.getElementById('b1').onclick=()=>show(1);document.getElementById('b2').onclick=()=>show(2);document.getElementById('b3').onclick=()=>show(3);document.getElementById('b4').onclick=()=>show(4);document.getElementById('b5').onclick=()=>show(5);document.getElementById('b6').onclick=()=>show(6);document.getElementById('b7').onclick=()=>{show(7);bacLoad()};
 const sel=document.getElementById('ed');
 if(EDIZIONI.length>1){sel.hidden=false;sel.innerHTML=EDIZIONI.map((e,i)=>`<option value="${i}">${e.titolo}</option>`).join('');sel.onchange=()=>render(EDIZIONI[sel.value])}
 render(EDIZIONI[0]);
-if(location.hash==='#p1')show(1);else if(location.hash==='#p2')show(2);else if(location.hash==='#p3')show(3);else if(location.hash==='#p4')show(4);else if(location.hash==='#p5')show(5);else if(location.hash==='#p6')show(6);
+if(location.hash==='#p1')show(1);else if(location.hash==='#p2')show(2);else if(location.hash==='#p3')show(3);else if(location.hash==='#p4')show(4);else if(location.hash==='#p5')show(5);else if(location.hash==='#p6')show(6);else if(location.hash==='#p7'){show(7);bacLoad()}
 let sx=0;document.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
 document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>90)show(Math.max(0,Math.min(6,cur+(d<0?1:-1))))},{passive:true});
 </script>
