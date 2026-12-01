@@ -893,7 +893,7 @@ const saMr=ev=>{const el=document.getElementById('mrc');if(!el)return;const tot=
 let WX='';
 const wxI=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
 function wxDraw(){const e=document.getElementById('wx');if(e)e.innerHTML=WX}
-function wxLoad(){fetch('https://api.open-meteo.com/v1/forecast?latitude=45.4642,44.8015,44.1025&longitude=9.19,10.3279,9.8241&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>{const n=['Milano','Parma','La Spezia'];WX=j.map((x,i)=>x&&x.current?wxI(x.current.weather_code)+' '+n[i]+' <b>'+Math.round(x.current.temperature_2m)+'°</b>':'').filter(Boolean).join(' · ');wxDraw()}).catch(()=>{})}
+function wxLoad(){fetch('https://api.open-meteo.com/v1/forecast?latitude=45.4642,44.8015,44.1025,42.8136&longitude=9.19,10.3279,9.8241,10.3164&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>{const n=['Milano','Parma','La Spezia',"Isola d'Elba"];WX=j.map((x,i)=>x&&x.current?wxI(x.current.weather_code)+' '+n[i]+' <b>'+Math.round(x.current.temperature_2m)+'°</b>':'').filter(Boolean).join(' · ');wxDraw()}).catch(()=>{})}
 
 function cdTick(){document.querySelectorAll('.cd').forEach(e=>{const ms=new Date(e.dataset.ts)-Date.now();if(isNaN(ms)){e.textContent='–';return}if(ms<=0){e.textContent='Chiusa';return}const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;e.textContent=(d?d+'g ':'')+h+'h '+String(mi).padStart(2,'0')+'m'+(d?'':' '+String(Math.floor(ms%6e4/1000)).padStart(2,'0')+'s')})}
 
